@@ -1,1 +1,6 @@
-{ "name": "humify", "version": "1.0.0", "type": "module" }
+{
+  "name": "humify",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module"
+}

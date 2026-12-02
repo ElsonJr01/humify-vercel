@@ -1,74 +1,132 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Humify – monitor da composteira</title><link rel="stylesheet" href="style.css"></head>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#84482e">
+  <meta name="description" content="Humify — monitoramento inteligente de umidade e temperatura da composteira.">
+  <title>Humify | Monitor da composteira</title>
+  <link rel="icon" type="image/svg+xml" href="humify-mark.svg">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
 <body>
-<header>
-  <div class="brand"><div class="logo-slot"><img src="logo.svg" alt="Logo do Humify"></div><h1>HUMIFY</h1></div>
-  <span id="badge" class="badge">sem dados</span>
-</header>
-<nav role="tablist" aria-label="Painéis">
-  <button role="tab" data-tab="visao">Visão geral</button>
-  <button role="tab" data-tab="umidade">Umidade</button>
-  <button role="tab" data-tab="temperatura">Temperatura</button>
-  <button role="tab" data-tab="guia">Guia e referências</button>
-</nav>
-<main>
-<section id="visao" class="painel">
-  <div id="banner" class="banner" role="status">Aguardando dados do sensor…</div>
-  <div class="cards">
-    <div class="card"><small>Umidade filtrada</small><b id="v-fil">--</b><p class="hint">Umidade da terra “limpa”: média das últimas leituras, sem os pulinhos causados por ruído. É a que o sistema usa para decidir.</p></div>
-    <div class="card"><small>Umidade bruta</small><b id="v-bru">--</b><p class="hint">Leitura direta do sensor, sem tratamento. Oscila mais.</p></div>
-    <div class="card"><small>Temperatura</small><b id="v-tmp">--</b><p class="hint">Calor no ambiente da composteira. Ideal: 20 a 25 °C.</p></div>
-    <div class="card"><small>Umidade do ar</small><b id="v-ar">--</b><p class="hint">Vapor de água no ar ao redor. Ar muito seco resseca a superfície.</p></div>
-    <div class="card"><small>Bomba de água</small><b id="v-bomba">--</b><p class="hint">Pinga água quando a terra seca demais. “Desligada” = só monitorando.</p></div>
-    <div class="card"><small>Última leitura</small><b id="v-ts">--</b><p class="hint">Hora do último dado enviado pelo equipamento. Se estiver antiga, ele pode estar desligado.</p></div>
+  <div id="boot" class="boot-screen" aria-label="Iniciando Humify">
+    <img src="humify-mark.svg" alt="Símbolo do Humify" class="boot-mark">
+    <span class="boot-loader" aria-hidden="true"></span>
   </div>
-  <div class="duas">
-    <div class="card"><h3>Resumo recente</h3><table id="resumo"></table></div>
-    <div class="card"><h3>Condições ideais</h3>
-      <ul class="lista"><li>🌡️ Temperatura: <b>20 a 25 °C</b></li><li>💧 Água no substrato: <b>70 a 85 %</b></li><li>🌑 Local sombreado e ventilado</li><li>🪱 Espécie: <i>Eisenia fetida</i></li></ul></div>
+
+  <div id="app" class="app-shell" aria-hidden="true">
+    <header class="topbar">
+      <a class="brand" href="#visao" aria-label="Humify — início">
+        <img src="humify-logo.svg" alt="Humify" class="brand-logo">
+      </a>
+      <div class="connection-area">
+        <span class="connection-dot" id="connection-dot"></span>
+        <span id="badge" class="badge" role="status" aria-live="polite">Aguardando dados</span>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Seções do painel">
+      <button class="tab" role="tab" id="tab-visao" data-tab="visao" aria-controls="visao">Visão geral</button>
+      <button class="tab" role="tab" id="tab-umidade" data-tab="umidade" aria-controls="umidade">Umidade</button>
+      <button class="tab" role="tab" id="tab-temperatura" data-tab="temperatura" aria-controls="temperatura">Temperatura</button>
+      <button class="tab" role="tab" id="tab-guia" data-tab="guia" aria-controls="guia">Guia de cuidados</button>
+    </nav>
+
+    <main class="main-content">
+      <section id="visao" class="painel" role="tabpanel" aria-labelledby="tab-visao">
+        <div id="banner" class="status-banner status-neutral" role="status" aria-live="polite">
+          Aguardando a primeira leitura do equipamento.
+        </div>
+
+        <div class="section-heading">
+          <div><span class="eyebrow">MONITORAMENTO EM TEMPO REAL</span><h2>Visão geral</h2></div>
+          <span id="last-update" class="last-update">Sem atualização</span>
+        </div>
+
+        <div class="metric-grid">
+          <article class="metric-card metric-primary"><span class="metric-label">Umidade filtrada</span><strong id="v-fil" class="metric-value">--</strong><p>Valor suavizado pela média móvel, utilizado como referência principal do monitoramento.</p></article>
+          <article class="metric-card"><span class="metric-label">Umidade bruta</span><strong id="v-bru" class="metric-value">--</strong><p>Leitura recebida diretamente do sensor, antes do tratamento dos dados.</p></article>
+          <article class="metric-card"><span class="metric-label">Temperatura</span><strong id="v-tmp" class="metric-value">--</strong><p>Temperatura medida no ambiente da composteira.</p></article>
+          <article class="metric-card"><span class="metric-label">Umidade do ar</span><strong id="v-ar" class="metric-value">--</strong><p>Percentual de umidade presente no ar ao redor do sistema.</p></article>
+          <article class="metric-card"><span class="metric-label">Bomba de água</span><strong id="v-bomba" class="metric-value metric-word">--</strong><p>Indica se o acionamento da bomba está ativo ou inativo.</p></article>
+          <article class="metric-card"><span class="metric-label">Última leitura</span><strong id="v-ts" class="metric-value metric-time">--</strong><p>Horário registrado no envio mais recente do equipamento.</p></article>
+        </div>
+
+        <div class="content-grid">
+          <article class="surface-card">
+            <div class="card-heading"><div><span class="eyebrow">HISTÓRICO</span><h3>Resumo das leituras</h3></div></div>
+            <div class="table-wrap"><table id="resumo" aria-label="Resumo estatístico das leituras"></table></div>
+            <p class="helper-text">Os valores mínimo, médio e máximo consideram as leituras disponíveis no histórico carregado.</p>
+          </article>
+          <article class="surface-card">
+            <div class="card-heading"><div><span class="eyebrow">PARÂMETROS DE REFERÊNCIA</span><h3>Condições ideais</h3></div></div>
+            <ul class="ideal-list">
+              <li><span>Temperatura do substrato</span><strong>20 a 25 °C</strong></li>
+              <li><span>Umidade do substrato</span><strong>70 a 85 %</strong></li>
+              <li><span>Ambiente</span><strong>Sombreado e ventilado</strong></li>
+              <li><span>Espécie utilizada</span><strong><i>Eisenia fetida</i></strong></li>
+            </ul>
+            <p class="helper-text">As faixas são parâmetros de acompanhamento. A resposta do sistema deve considerar também as características do substrato e a calibração do sensor.</p>
+          </article>
+        </div>
+        <div id="mundo" class="brand-strip" aria-hidden="true"><img src="humify-mark.svg" alt=""></div>
+      </section>
+
+      <section id="umidade" class="painel" role="tabpanel" aria-labelledby="tab-umidade" hidden>
+        <div class="section-heading"><div><span class="eyebrow">ANÁLISE DO SUBSTRATO</span><h2>Monitoramento da umidade</h2></div></div>
+        <article class="surface-card chart-card">
+          <div class="card-heading"><div><h3>Leitura bruta e leitura filtrada</h3><p class="card-subtitle">Comparação das medições ao longo do tempo</p></div></div>
+          <div class="chart-wrap"><canvas id="g-umid" role="img" aria-label="Gráfico de umidade bruta e filtrada, com faixa de referência de 70 a 85 por cento"></canvas></div>
+          <div class="chart-explanation">
+            <div class="legend-row"><span class="legend-swatch ideal-swatch"></span><strong>Faixa ideal: 70 a 85 %</strong></div>
+            <p>A faixa destacada no gráfico representa a zona de umidade recomendada para o substrato. Quando a curva fica dentro dessa região, a umidade está dentro do intervalo de referência. Abaixo de 70 %, o material pode começar a ficar seco; acima de 85 %, é importante observar o excesso de água, pois a saturação pode reduzir a circulação de ar no substrato.</p>
+            <div class="legend-row"><span class="legend-swatch raw-swatch"></span><strong>Leitura bruta — linha cinza</strong></div>
+            <p>É o valor recebido diretamente do sensor, sem suavização. Como o sensor pode sofrer pequenas interferências elétricas, variações de contato ou diferenças locais de umidade, essa linha tende a apresentar oscilações rápidas. Esses pulos não significam necessariamente que todo o substrato ficou mais seco ou mais úmido naquele instante.</p>
+            <div class="legend-row"><span class="legend-swatch filtered-swatch"></span><strong>Leitura filtrada — linha verde grossa</strong></div>
+            <p>É o resultado do processamento da leitura bruta por um filtro de média móvel. O sistema calcula a média de um conjunto das medições mais recentes. Assim, um pico isolado tem menos influência no valor apresentado, e a curva fica mais estável e fácil de interpretar. A filtragem reduz ruídos, mas também pode introduzir um pequeno atraso na percepção de mudanças muito rápidas.</p>
+            <div class="note-panel"><strong>Como interpretar as duas curvas?</strong><p>Use a linha filtrada para acompanhar a tendência geral e avaliar o estado da composteira. Consulte a linha bruta para perceber o comportamento instantâneo do sensor. Se as duas linhas permanecerem muito distantes por um período prolongado, vale verificar o sensor, as conexões e a calibração.</p></div>
+          </div>
+        </article>
+      </section>
+
+      <section id="temperatura" class="painel" role="tabpanel" aria-labelledby="tab-temperatura" hidden>
+        <div class="section-heading"><div><span class="eyebrow">ANÁLISE TÉRMICA</span><h2>Monitoramento da temperatura</h2></div></div>
+        <article class="surface-card chart-card">
+          <div class="card-heading"><div><h3>Variação da temperatura</h3><p class="card-subtitle">Acompanhamento da temperatura ao longo do tempo</p></div></div>
+          <div class="chart-wrap"><canvas id="g-temp" role="img" aria-label="Gráfico de temperatura com faixa de referência entre 20 e 25 graus Celsius"></canvas></div>
+          <div class="chart-explanation">
+            <div class="legend-row"><span class="legend-swatch ideal-swatch"></span><strong>Faixa de referência: 20 a 25 °C</strong></div>
+            <p>A região destacada representa a faixa ideal adotada pelo painel para o acompanhamento da composteira. Valores fora desse intervalo merecem atenção, mesmo que ainda possam estar dentro de limites de tolerância da espécie. Temperaturas muito baixas podem reduzir a atividade biológica; temperaturas elevadas podem causar estresse às minhocas.</p>
+            <div class="note-panel"><strong>Importante</strong><p>A temperatura deve ser interpretada junto com a umidade e as condições de ventilação. O gráfico apresenta os dados enviados pelo sensor e não substitui a verificação física do substrato.</p></div>
+          </div>
+        </article>
+      </section>
+
+      <section id="guia" class="painel" role="tabpanel" aria-labelledby="tab-guia" hidden>
+        <div class="section-heading"><div><span class="eyebrow">ORIENTAÇÕES</span><h2>Guia de cuidados</h2></div></div>
+        <div class="content-grid">
+          <article class="surface-card"><h3>Cuidados com o substrato</h3><ul class="care-list">
+            <li>Mantenha o material úmido, com consistência semelhante à de uma esponja torcida, sem deixá-lo encharcado.</li>
+            <li>Evite adicionar carnes, laticínios, frituras e grandes quantidades de alimentos cítricos.</li>
+            <li>Proteja a composteira do sol direto e mantenha ventilação e drenagem adequadas.</li>
+            <li>Evite revolver o substrato com frequência para não prejudicar o ambiente das minhocas.</li>
+            <li>Não libere espécies utilizadas na vermicompostagem em ambientes naturais.</li>
+          </ul></article>
+          <article class="surface-card"><h3>Entenda os dados do painel</h3><p>As leituras de umidade são estimativas obtidas pelo sensor e dependem de calibração com o substrato utilizado. Materiais com composições e densidades diferentes podem apresentar respostas distintas.</p><p>O painel organiza as informações para facilitar o acompanhamento. Em caso de valores inesperados, confira as condições físicas da composteira e o funcionamento do equipamento.</p></article>
+        </div>
+      </section>
+    </main>
+
+    <aside id="bot" class="assistant" aria-label="Assistente Humify">
+      <div class="assistant-avatar"><img src="humify-mark.svg" alt=""></div>
+      <div class="assistant-content"><strong>Humify</strong><p id="bot-msg" role="status" aria-live="polite">Olá! Estou aqui para ajudar a acompanhar sua composteira.</p></div>
+      <button id="bot-btn" class="assistant-button" type="button">Nova orientação</button>
+    </aside>
   </div>
-  <div id="mundo" aria-hidden="true"></div>
-</section>
-<section id="umidade" class="painel" hidden>
-  <div class="card"><h3>Umidade do substrato: bruta × filtrada</h3><canvas id="g-umid" height="120"></canvas>
-  <p class="hint">A faixa verde mostra a umidade ideal (70 a 85 %). A linha cinza é a leitura bruta; a verde grossa é a filtrada, que suaviza os pulos do sensor (filtro de média móvel).</p></div>
-</section>
-<section id="temperatura" class="painel" hidden>
-  <div class="card"><h3>Temperatura (°C)</h3><canvas id="g-temp" height="120"></canvas>
-  <p class="hint">A faixa verde destacada (20 a 25 °C) é a temperatura ideal para a <i>Eisenia fetida</i>. A literatura aceita crescimento entre cerca de 15 e 30 °C, mas fora da faixa ideal a atividade das minhocas cai.</p></div>
-</section>
-<section id="guia" class="painel" hidden>
-  <div class="duas">
-    <div class="card"><h3>Como cuidar</h3><ul class="lista">
-      <li>Mantenha o substrato úmido como uma esponja torcida, nunca encharcado.</li>
-      <li>Evite carnes, laticínios, frituras e excesso de cítricos.</li>
-      <li>Proteja do sol direto e garanta drenagem e ventilação.</li>
-      <li>Evite revolver o substrato com frequência.</li>
-      <li>Nunca solte as minhocas no ambiente natural.</li></ul></div>
-    <div class="card"><h3>Atenção ao ler os números</h3>
-      <p class="hint">A umidade do painel é uma estimativa calibrada com amostras do substrato usado, não uma medição de laboratório. Os limites variam entre estudos conforme o material.</p></div>
-  </div>
-  <div class="card"><h3>Referências</h3><ol class="refs">
-    <li>STEFFEN, G. P. K. et al. Importância ecológica e ambiental das minhocas. <i>Rev. Ciências Agrárias</i>, v. 36, n. 2, p. 137-147, 2013. DOI 10.19084/rca.16291.</li>
-    <li>EMBRAPA. <a href="https://www.embrapa.br/busca-de-noticias/-/noticia/2057172/minhocas-aumentam-produtividade-agricola" target="_blank" rel="noopener">Minhocas aumentam produtividade agrícola</a>.</li>
-    <li>EMBRAPA Agrobiologia. <a href="https://www.embrapa.br/contando-ciencia/animais-e-criacoes/-/asset_publisher/jzCoSDOAGLc4/content/as-minhocas/1355746" target="_blank" rel="noopener">As minhocas</a>. Contando Ciência na Web.</li>
-    <li>GUNADI, B.; EDWARDS, C. A.; BLOUNT, C. The influence of different moisture levels on the growth, fecundity and survival of <i>Eisenia fetida</i>. <i>Eur. J. Soil Biol.</i>, 39:19-24, 2003. <a href="https://doi.org/10.1016/S1164-5563(02)00005-5" target="_blank" rel="noopener">DOI</a>.</li>
-    <li>OKLAHOMA STATE UNIVERSITY EXTENSION. <a href="https://extension.okstate.edu/fact-sheets/the-basics-of-vermicomposting" target="_blank" rel="noopener">The basics of vermicomposting</a>. (umidade 70-85 %)</li>
-    <li>UGA CAES Field Report. <a href="https://fieldreport.caes.uga.edu/?p=123998" target="_blank" rel="noopener">Vermicompostagem: temperatura, umidade e C:N</a>.</li>
-    <li>Faixas de temperatura de espécies de vermicompostagem (<i>E. fetida</i>: ótimo 20-25 °C, tolerado 0-35 °C). <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3708409/table/tab2" target="_blank" rel="noopener">PubMed Central, PMC3708409</a>.</li>
-  </ol></div>
-</section>
-</main>
-<aside id="bot">
-  <div id="bot-msg" role="status">Oi! Sou a Dona Minhoca 🪱</div>
-  <button id="bot-btn" aria-label="Nova dica sobre minhocas">🪱 Dica</button>
-</aside>
-<div vw class="enabled"><div vw-access-button class="active"></div>
-<div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div></div>
-<script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
-<script>new window.VLibras.Widget('https://vlibras.gov.br/app');</script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<script src="app.js"></script>
-</body></html>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
