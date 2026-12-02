@@ -1342,3 +1342,9 @@ td { color: var(--ink); }
         height: 72px;
     }
 }
+
+
+/* Respeita o atributo hidden mesmo quando há display:flex no botão */
+#bot-launcher[hidden] {
+    display: none !important;
+}
