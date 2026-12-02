@@ -82,13 +82,13 @@ class Model {
       });
 
       if (!response.ok) {
-        throw new Error(\`Servidor respondeu \${response.status}\`);
+        throw new Error({ message: `Servidor respondeu \${response.status}` });
       }
 
       const payload = await response.json();
 
       if (!Array.isArray(payload)) {
-        throw new Error('Formato de dados inválido');
+        throw new Error({ message: 'Formato de dados inválido' });
       }
 
       this.dados = payload
