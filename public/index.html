@@ -1,513 +1,84 @@
 
-<!doctype html>
-<html lang="pt-BR">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#84482e">
-  <meta name="description" content="Humify — monitoramento inteligente de umidade e temperatura da composteira.">
-  <title>Humify | Monitor da composteira</title>
-  <link rel="icon" type="image/svg+xml" href="humify-mark.svg">
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-
-  <div id="boot" class="boot-screen" aria-label="Iniciando Humify">
-    <img src="humify-mark.svg" alt="Símbolo do Humify" class="boot-mark">
-    <span class="boot-loader" aria-hidden="true"></span>
-  </div>
-
-  <div id="app" class="app-shell" aria-hidden="true">
-
-    <header class="topbar">
-      <a class="brand" href="#visao" aria-label="Humify — início">
-        <img src="humify-logo.svg" alt="Humify" class="brand-logo">
-      </a>
-
-      <div class="connection-area">
-        <span class="connection-dot" id="connection-dot"></span>
-        <span id="badge" class="badge" role="status" aria-live="polite">
-          Aguardando dados
-        </span>
-      </div>
-    </header>
-
-    <nav class="tabs" role="tablist" aria-label="Seções do painel">
-      <button class="tab" role="tab" id="tab-visao" data-tab="visao" aria-controls="visao">Visão geral</button>
-      <button class="tab" role="tab" id="tab-umidade" data-tab="umidade" aria-controls="umidade">Umidade</button>
-      <button class="tab" role="tab" id="tab-temperatura" data-tab="temperatura" aria-controls="temperatura">Temperatura</button>
-      <button class="tab" role="tab" id="tab-guia" data-tab="guia" aria-controls="guia">Guia de cuidados</button>
-    </nav>
-
-    <!-- LATERAL ESQUERDA: GUIA DE COMPOSTAGEM -->
-    <aside class="side-rail side-rail-left" aria-label="Informações sobre compostagem">
-
-      <section class="side-card compost-card">
-
-        <span class="eyebrow">GUIA HUMIFY</span>
-
-        <h3>Conheça nossas dicas</h3>
-
-        <p class="side-intro">
-          Pequenos cuidados fazem diferença no desenvolvimento
-          dos organismos e na qualidade do composto.
-        </p>
-
-        <div class="compost-info">
-
-          <div class="compost-info-item">
-            <span class="compost-icon" aria-hidden="true">💧</span>
-            <div>
-              <strong>Umidade adequada</strong>
-              <p>
-                Mantenha o substrato úmido, semelhante a uma
-                esponja torcida, evitando o excesso de água.
-              </p>
-            </div>
-          </div>
-
-          <div class="compost-info-item">
-            <span class="compost-icon" aria-hidden="true">🌡️</span>
-            <div>
-              <strong>Temperatura equilibrada</strong>
-              <p>
-                Acompanhe a temperatura para evitar condições
-                que prejudiquem a atividade das minhocas.
-              </p>
-            </div>
-          </div>
-
-          <div class="compost-info-item">
-            <span class="compost-icon" aria-hidden="true">🍂</span>
-            <div>
-              <strong>Alimentação orgânica</strong>
-              <p>
-                Utilize restos vegetais, cascas de frutas
-                e outros resíduos orgânicos adequados.
-              </p>
-            </div>
-          </div>
-
-          <div class="compost-info-item">
-            <span class="compost-icon" aria-hidden="true">🌱</span>
-            <div>
-              <strong>Ambiente protegido</strong>
-              <p>
-                Evite exposição direta ao sol e mantenha
-                ventilação e drenagem adequadas.
-              </p>
-            </div>
-          </div>
-
-        </div>
-
-        <button class="side-action"
-                type="button"
-                data-open-chat="jornada">
-          Receber orientação
-        </button>
-
-      </section>
-
-      <section class="side-card side-tip-card">
-
-        <span class="eyebrow">VOCÊ SABIA?</span>
-
-        <h3>O papel das minhocas</h3>
-
-        <p>
-          As minhocas transformam resíduos orgânicos em
-          húmus, um material rico em nutrientes que contribui
-          para a fertilidade e a qualidade do solo.
-        </p>
-
-      </section>
-
-    </aside>
-
-    <!-- LATERAL DIREITA: RESUMO DOS SENSORES -->
-    <aside class="side-rail side-rail-right" aria-label="Resumo inteligente da composteira">
-
-      <section class="side-card quick-card">
-
-        <span class="eyebrow">RESUMO INTELIGENTE</span>
-
-        <h3>Agora na composteira</h3>
-
-        <div class="quick-reading">
-          <span>Umidade filtrada</span>
-          <strong id="side-humidity">--</strong>
-        </div>
-
-        <div class="quick-reading">
-          <span>Temperatura</span>
-          <strong id="side-temperature">--</strong>
-        </div>
-
-        <div class="quick-reading">
-          <span>Bomba de água</span>
-          <strong id="side-pump">--</strong>
-        </div>
-
-        <div class="quick-status" id="side-status">
-          Aguardando leituras do equipamento.
-        </div>
-
-        <button class="side-action side-action-light"
-                type="button"
-                data-open-chat="dados">
-          Entender meus dados
-        </button>
-
-      </section>
-
-      <div class="side-watermark" aria-hidden="true">
-        <img src="humify-mark.svg" alt="">
-      </div>
-
-    </aside>
-
-    <!-- CONTEÚDO PRINCIPAL -->
-    <main class="main-content">
-
-      <!-- VISÃO GERAL -->
-      <section id="visao" class="painel" role="tabpanel" aria-labelledby="tab-visao">
-
-        <div id="banner" class="status-banner status-neutral" role="status" aria-live="polite">
-          Aguardando a primeira leitura do equipamento.
-        </div>
-
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">MONITORAMENTO EM TEMPO REAL</span>
-            <h2>Visão geral</h2>
-          </div>
-          <span id="last-update" class="last-update">Sem atualização</span>
-        </div>
-
-        <div class="metric-grid">
-
-          <article class="metric-card metric-primary">
-            <span class="metric-label">Umidade filtrada</span>
-            <strong id="v-fil" class="metric-value">--</strong>
-            <p>Valor suavizado pela média móvel, utilizado como referência principal do monitoramento.</p>
-          </article>
-
-          <article class="metric-card">
-            <span class="metric-label">Umidade bruta</span>
-            <strong id="v-bru" class="metric-value">--</strong>
-            <p>Leitura recebida diretamente do sensor, antes do tratamento dos dados.</p>
-          </article>
-
-          <article class="metric-card">
-            <span class="metric-label">Temperatura</span>
-            <strong id="v-tmp" class="metric-value">--</strong>
-            <p>Temperatura medida no ambiente da composteira.</p>
-          </article>
-
-          <article class="metric-card">
-            <span class="metric-label">Umidade do ar</span>
-            <strong id="v-ar" class="metric-value">--</strong>
-            <p>Percentual de umidade presente no ar ao redor do sistema.</p>
-          </article>
-
-          <article class="metric-card">
-            <span class="metric-label">Bomba de água</span>
-            <strong id="v-bomba" class="metric-value metric-word">--</strong>
-            <p>Indica se o acionamento da bomba está ativo ou inativo.</p>
-          </article>
-
-          <article class="metric-card">
-            <span class="metric-label">Última leitura</span>
-            <strong id="v-ts" class="metric-value metric-time">--</strong>
-            <p>Horário registrado no envio mais recente do equipamento.</p>
-          </article>
-
-        </div>
-
-        <div class="content-grid">
-
-          <article class="surface-card">
-
-            <div class="card-heading">
-              <div>
-                <span class="eyebrow">HISTÓRICO</span>
-                <h3>Resumo das leituras</h3>
-              </div>
-            </div>
-
-            <div class="table-wrap">
-              <table id="resumo" aria-label="Resumo estatístico das leituras"></table>
-            </div>
-
-            <p class="helper-text">
-              Os valores mínimo, médio e máximo consideram as leituras disponíveis no histórico carregado.
-            </p>
-
-          </article>
-
-          <article class="surface-card">
-
-            <div class="card-heading">
-              <div>
-                <span class="eyebrow">PARÂMETROS DE REFERÊNCIA</span>
-                <h3>Condições ideais</h3>
-              </div>
-            </div>
-
-            <ul class="ideal-list">
-              <li><span>Temperatura do substrato</span><strong>20 a 25 °C</strong></li>
-              <li><span>Umidade do substrato</span><strong>70 a 85 %</strong></li>
-              <li><span>Ambiente</span><strong>Sombreado e ventilado</strong></li>
-              <li><span>Espécie utilizada</span><strong><i>Eisenia fetida</i></strong></li>
-            </ul>
-
-            <p class="helper-text">
-              As faixas são parâmetros de acompanhamento. A resposta do sistema deve considerar também as características do substrato e a calibração do sensor.
-            </p>
-
-          </article>
-
-        </div>
-
-        <div id="mundo" class="brand-strip" aria-hidden="true">
-          <img src="humify-mark.svg" alt="">
-        </div>
-
-      </section>
-
-      <!-- UMIDADE -->
-      <section id="umidade" class="painel" role="tabpanel" aria-labelledby="tab-umidade" hidden>
-
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">ANÁLISE DO SUBSTRATO</span>
-            <h2>Monitoramento da umidade</h2>
-          </div>
-        </div>
-
-        <article class="surface-card chart-card">
-
-          <div class="card-heading">
-            <div>
-              <h3>Leitura bruta e leitura filtrada</h3>
-              <p class="card-subtitle">Comparação das medições ao longo do tempo</p>
-            </div>
-          </div>
-
-          <div class="chart-wrap">
-            <canvas id="g-umid" role="img" aria-label="Gráfico de umidade bruta e filtrada, com faixa de referência de 70 a 85 por cento"></canvas>
-          </div>
-
-          <div class="chart-explanation">
-
-            <div class="legend-row">
-              <span class="legend-swatch ideal-swatch"></span>
-              <strong>Faixa ideal: 70 a 85 %</strong>
-            </div>
-
-            <p>
-              A faixa destacada no gráfico representa a zona de umidade recomendada para o substrato. Quando a curva fica dentro dessa região, a umidade está dentro do intervalo de referência. Abaixo de 70 %, o material pode começar a ficar seco; acima de 85 %, é importante observar o excesso de água, pois a saturação pode reduzir a circulação de ar no substrato.
-            </p>
-
-            <div class="legend-row">
-              <span class="legend-swatch raw-swatch"></span>
-              <strong>Leitura bruta — linha cinza</strong>
-            </div>
-
-            <p>
-              É o valor recebido diretamente do sensor, sem suavização. Como o sensor pode sofrer pequenas interferências elétricas, variações de contato ou diferenças locais de umidade, essa linha tende a apresentar oscilações rápidas. Esses pulos não significam necessariamente que todo o substrato ficou mais seco ou mais úmido naquele instante.
-            </p>
-
-            <div class="legend-row">
-              <span class="legend-swatch filtered-swatch"></span>
-              <strong>Leitura filtrada — linha verde grossa</strong>
-            </div>
-
-            <p>
-              É o resultado do processamento da leitura bruta por um filtro de média móvel. O sistema calcula a média de um conjunto das medições mais recentes. Assim, um pico isolado tem menos influência no valor apresentado, e a curva fica mais estável e fácil de interpretar. A filtragem reduz ruídos, mas também pode introduzir um pequeno atraso na percepção de mudanças muito rápidas.
-            </p>
-
-            <div class="note-panel">
-              <strong>Como interpretar as duas curvas?</strong>
-              <p>
-                Use a linha filtrada para acompanhar a tendência geral e avaliar o estado da composteira. Consulte a linha bruta para perceber o comportamento instantâneo do sensor. Se as duas linhas permanecerem muito distantes por um período prolongado, vale verificar o sensor, as conexões e a calibração.
-              </p>
-            </div>
-
-          </div>
-
-        </article>
-
-      </section>
-
-      <!-- TEMPERATURA -->
-      <section id="temperatura" class="painel" role="tabpanel" aria-labelledby="tab-temperatura" hidden>
-
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">ANÁLISE TÉRMICA</span>
-            <h2>Monitoramento da temperatura</h2>
-          </div>
-        </div>
-
-        <article class="surface-card chart-card">
-
-          <div class="card-heading">
-            <div>
-              <h3>Variação da temperatura</h3>
-              <p class="card-subtitle">Acompanhamento da temperatura ao longo do tempo</p>
-            </div>
-          </div>
-
-          <div class="chart-wrap">
-            <canvas id="g-temp" role="img" aria-label="Gráfico de temperatura com faixa de referência entre 20 e 25 graus Celsius"></canvas>
-          </div>
-
-          <div class="chart-explanation">
-
-            <div class="legend-row">
-              <span class="legend-swatch ideal-swatch"></span>
-              <strong>Faixa de referência: 20 a 25 °C</strong>
-            </div>
-
-            <p>
-              A região destacada representa a faixa ideal adotada pelo painel para o acompanhamento da composteira. Valores fora desse intervalo merecem atenção, mesmo que ainda possam estar dentro de limites de tolerância da espécie. Temperaturas muito baixas podem reduzir a atividade biológica; temperaturas elevadas podem causar estresse às minhocas.
-            </p>
-
-            <div class="note-panel">
-              <strong>Importante</strong>
-              <p>
-                A temperatura deve ser interpretada junto com a umidade e as condições de ventilação. O gráfico apresenta os dados enviados pelo sensor e não substitui a verificação física do substrato.
-              </p>
-            </div>
-
-          </div>
-
-        </article>
-
-      </section>
-
-      <!-- GUIA DE CUIDADOS -->
-      <section id="guia" class="painel" role="tabpanel" aria-labelledby="tab-guia" hidden>
-
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">ORIENTAÇÕES</span>
-            <h2>Guia de cuidados</h2>
-          </div>
-        </div>
-
-        <div class="content-grid">
-
-          <article class="surface-card">
-
-            <h3>Cuidados com o substrato</h3>
-
-            <ul class="care-list">
-              <li>Mantenha o material úmido, com consistência semelhante à de uma esponja torcida, sem deixá-lo encharcado.</li>
-              <li>Evite adicionar carnes, laticínios, frituras e grandes quantidades de alimentos cítricos.</li>
-              <li>Proteja expor pequenos seres ao sol direto e mantenha ventilação e drenagem adequadas.</li>
-              <li>Evite revolver o substrato com frequência para não prejudicar o ambiente das minhocas.</li>
-              <li>Não libere espécies utilizadas na vermicompostagem em ambientes naturais.</li>
-            </ul>
-
-          </article>
-
-          <article class="surface-card">
-
-            <h3>Entenda os dados do painel</h3>
-
-            <p>
-              As leituras de umidade são estimativas obtidas pelo sensor e dependem de calibração com o substrato utilizado. Materiais com composições e densidades diferentes podem apresentar respostas distintas.
-            </p>
-
-            <p>
-              O painel organiza as informações para facilitar o acompanhamento. Em caso de valores inesperados, confira as condições físicas da composteira e o funcionamento do equipamento.
-            </p>
-
-          </article>
-
-        </div>
-
-      </section>
-
-    </main>
-
-    <!-- ASSISTENTE HUMIFY -->
-    <aside id="bot" class="assistant" aria-label="Assistente Humify">
-
-      <button id="bot-launcher" class="assistant-launcher" type="button" aria-expanded="false" aria-controls="bot-panel">
-
-        <span class="assistant-launcher-avatar">
-          <img src="humify-mark.svg" alt="">
-        </span>
-
-        <span class="assistant-launcher-copy">
-          <strong>Humify</strong>
-          <small>Vamos cuidar da sua composteira?</small>
-        </span>
-
-        <span class="assistant-launcher-indicator" aria-hidden="true"></span>
-
-      </button>
-
-      <section id="bot-panel" class="assistant-panel" aria-label="Conversa com Humify" hidden>
-
-        <header class="assistant-header">
-
-          <span class="assistant-avatar">
-            <img src="humify-mark.svg" alt="">
-          </span>
-
-          <span class="assistant-header-copy">
-            <strong>Humify</strong>
-            <small>Seu guia de cuidados</small>
-          </span>
-
-          <button id="bot-minimize" class="assistant-close" type="button" aria-label="Minimizar conversa">−</button>
-
-        </header>
-
-        <div id="bot-messages" class="assistant-messages" role="log" aria-live="polite" aria-relevant="additions">
-
-          <div class="chat-message bot-message">
-            <p>
-              Olá! Eu sou o Humify. Posso ajudar você a entender as leituras e cuidar melhor da composteira. O que vamos observar primeiro?
-            </p>
-          </div>
-
-        </div>
-
-        <div class="assistant-quick-replies" id="bot-quick-replies">
-
-          <button type="button" class="quick-reply" data-question="Como está a umidade agora?">Umidade agora</button>
-
-          <button type="button" class="quick-reply" data-question="O que significa a umidade ideal?">Faixa ideal</button>
-
-          <button type="button" class="quick-reply" data-question="Como cuidar da composteira?">Dicas de cuidado</button>
-
-        </div>
-
-        <form id="bot-form" class="assistant-form">
-
-          <label class="sr-only" for="bot-input">Escreva sua pergunta</label>
-
-          <input id="bot-input" type="text" maxlength="240" autocomplete="off" placeholder="Escreva sua pergunta..." required>
-
-          <button type="submit" aria-label="Enviar mensagem">Enviar</button>
-
-        </form>
-
-      </section>
-
-    </aside>
-
-  </div>
-
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
-  <script src="app.js" defer></script>
-
-</body>
-</html>
+/* =========================================
+   ASSISTENTE HUMIFY — IMAGENS PERSONALIZADAS
+   ========================================= */
+
+/* BOT FECHADO: exibe somente Foto1BotHumify.svg */
+.assistant-launcher {
+  width: 112px;
+  height: 112px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  cursor: pointer;
+}
+
+.assistant-launcher:hover {
+  background: transparent;
+  box-shadow: none;
+}
+
+.assistant-launcher-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 0.25s ease;
+}
+
+.assistant-launcher:hover .assistant-launcher-image {
+  transform: scale(1.07);
+}
+
+/* Remove elementos visuais antigos do botão */
+.assistant-launcher-copy,
+.assistant-launcher-avatar,
+.assistant-launcher-indicator {
+  display: none !important;
+}
+
+/* BOT ABERTO: imagem Foto2BotHumify.svg */
+.assistant-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.assistant-avatar {
+  width: 58px;
+  height: 58px;
+  flex: 0 0 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: transparent;
+  border-radius: 0;
+}
+
+.assistant-open-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Ajustes para celulares */
+@media (max-width: 600px) {
+  .assistant-launcher {
+    width: 88px;
+    height: 88px;
+  }
+
+  .assistant-avatar {
+    width: 50px;
+    height: 50px;
+    flex-basis: 50px;
+  }
+}
