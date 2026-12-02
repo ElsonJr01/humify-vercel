@@ -45,12 +45,18 @@ html {
 }
 
 body {
+    position: relative;
+    isolation: isolate;
+
     margin: 0;
     min-width: 320px;
+
     background: var(--paper);
     color: var(--ink);
+
     font-family: 'DM Sans', system-ui, -apple-system,
         BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
     line-height: 1.5;
 }
 
@@ -79,23 +85,31 @@ body {
         radial-gradient(
             circle at 50% 15%,
             rgba(255, 149, 149, .075),
-            transparent 38%
+            transparent 45%
         );
 }
 
+/*
+   Marca d'água ampliada.
+   A imagem ocupa toda a área da janela e permanece
+   atrás dos elementos da interface.
+*/
+
 body::before {
     content: '';
+
     position: fixed;
     inset: 0;
+
     z-index: -1;
     pointer-events: none;
 
     background-image: url('humify-mark.svg');
     background-repeat: no-repeat;
-    background-position: center 48%;
-    background-size: min(34vw, 440px);
+    background-position: center center;
+    background-size: cover;
 
-    opacity: .025;
+    opacity: .045;
 }
 
 /* =========================================================
@@ -135,8 +149,10 @@ body::before {
 
 .boot-loader {
     position: relative;
+
     width: 100px;
     height: 4px;
+
     overflow: hidden;
 
     background: #f1d9d0;
@@ -145,6 +161,7 @@ body::before {
 
 .boot-loader::after {
     content: '';
+
     position: absolute;
     inset: 0;
 
@@ -171,8 +188,12 @@ body::before {
 ========================================================= */
 
 .app-shell {
+    position: relative;
+    z-index: 1;
+
     width: 100%;
     min-height: 100vh;
+
     opacity: 0;
 
     transition: opacity .35s ease;
@@ -197,7 +218,7 @@ body::before {
     justify-content: space-between;
     gap: 18px;
 
-    background: var(--surface);
+    background: rgba(255, 255, 255, .96);
     border-bottom: 1px solid var(--line);
 }
 
@@ -209,6 +230,7 @@ body::before {
 
 .brand-logo {
     display: block;
+
     width: min(270px, 48vw);
     height: 62px;
 
@@ -220,12 +242,14 @@ body::before {
     display: flex;
     align-items: center;
     gap: 9px;
+
     flex-shrink: 0;
 }
 
 .connection-dot {
     width: 9px;
     height: 9px;
+
     border-radius: 50%;
     background: #aaa;
 }
@@ -283,7 +307,7 @@ body::before {
 
     padding: 12px clamp(12px, 3vw, 44px);
 
-    background: var(--surface);
+    background: rgba(255, 255, 255, .96);
     border-bottom: 1px solid var(--line);
 
     overflow-x: auto;
@@ -436,7 +460,7 @@ body::before {
 .surface-card {
     min-width: 0;
 
-    background: var(--surface);
+    background: rgba(255, 255, 255, .96);
 
     border: 1px solid var(--line);
     border-radius: 16px;
@@ -779,8 +803,7 @@ td {
 }
 
 /* =========================================================
-   16. LATERAIS
-   As laterais não ficam sobre o conteúdo.
+   16. PAINÉIS LATERAIS
 ========================================================= */
 
 .side-rail {
@@ -790,7 +813,7 @@ td {
 .side-card {
     padding: 17px;
 
-    background: rgba(255, 255, 255, .94);
+    background: rgba(255, 255, 255, .96);
 
     border: 1px solid var(--line);
     border-radius: 17px;
@@ -819,108 +842,110 @@ td {
     line-height: 1.6;
 }
 
-/* Jornada */
+/* =========================================================
+   16.1. NOVO PAINEL INFORMATIVO DE COMPOSTAGEM
+========================================================= */
 
-.journey-progress {
+.compost-card {
+    padding: 17px 15px;
+}
+
+.compost-card h3 {
+    margin: 7px 0 9px;
+
+    color: var(--brown-dark);
+
+    font-size: 1.02rem;
+    line-height: 1.35;
+}
+
+.compost-card .side-intro {
+    margin-bottom: 17px;
+}
+
+.compost-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+
+    margin-bottom: 16px;
+}
+
+.compost-info-item {
     display: grid;
-    gap: 7px;
+    grid-template-columns: 34px minmax(0, 1fr);
 
-    margin: 16px 0 13px;
-
-    color: var(--brown);
-
-    font-size: .7rem;
-    font-weight: 700;
-}
-
-.journey-progress-track {
-    display: block;
-
-    height: 6px;
-
-    background: #f2e5df;
-    border-radius: 99px;
-    overflow: hidden;
-}
-
-.journey-progress-track i {
-    display: block;
-
-    width: 33.333%;
-    height: 100%;
-
-    background: var(--pink);
-    border-radius: inherit;
-
-    transition: width .3s ease;
-}
-
-.journey-list {
-    display: grid;
-    gap: 13px;
-
-    margin: 0 0 15px;
-    padding: 0;
-
-    list-style: none;
-}
-
-.journey-step {
-    display: grid;
-    grid-template-columns: 27px minmax(0, 1fr);
-    gap: 9px;
     align-items: start;
+    gap: 9px;
 
-    opacity: .62;
+    padding: 12px 0;
+
+    border-bottom: 1px solid var(--line);
 }
 
-.journey-step.is-current,
-.journey-step.is-complete {
-    opacity: 1;
+.compost-info-item:last-child {
+    border-bottom: none;
 }
 
-.step-number {
+.compost-icon {
     display: grid;
     place-items: center;
 
-    width: 26px;
-    height: 26px;
+    width: 33px;
+    height: 33px;
 
-    color: var(--brown);
-    background: #f4e8e2;
+    background: var(--soft-pink);
 
-    border-radius: 50%;
+    border-radius: 10px;
 
-    font-size: .72rem;
-    font-weight: 800;
+    font-size: 1rem;
 }
 
-.journey-step.is-current .step-number,
-.journey-step.is-complete .step-number {
-    color: #fff;
-    background: var(--brown);
-}
-
-.journey-step strong,
-.journey-step small {
+.compost-info-item strong {
     display: block;
-}
 
-.journey-step strong {
+    margin-bottom: 4px;
+
     color: var(--brown-dark);
+
     font-size: .76rem;
-}
-
-.journey-step small {
-    margin-top: 2px;
-
-    color: var(--muted);
-
-    font-size: .66rem;
     line-height: 1.4;
 }
 
-/* Botões laterais */
+.compost-info-item p {
+    margin: 0;
+
+    color: var(--muted);
+
+    font-size: .68rem;
+    line-height: 1.55;
+}
+
+/* Cartão de curiosidade */
+
+.side-tip-card {
+    margin-top: 12px;
+    padding: 16px;
+
+    background: rgba(255, 240, 237, .94);
+}
+
+.side-tip-card h3 {
+    margin: 7px 0;
+
+    color: var(--brown-dark);
+    font-size: .92rem;
+}
+
+.side-tip-card p {
+    color: var(--muted);
+    font-size: .72rem;
+    line-height: 1.65;
+}
+
+/* =========================================================
+   16.2. BOTÕES LATERAIS
+========================================================= */
 
 .side-action {
     width: 100%;
@@ -956,18 +981,9 @@ td {
     background: #ffe3dd;
 }
 
-/* Lembrete */
-
-.side-tip-card {
-    margin-top: 12px;
-    background: rgba(255, 240, 237, .88);
-}
-
-.side-tip-card p {
-    margin-top: 6px;
-}
-
-/* Resumo inteligente */
+/* =========================================================
+   16.3. RESUMO INTELIGENTE
+========================================================= */
 
 .quick-reading {
     display: flex;
@@ -1388,11 +1404,6 @@ td {
    18. TELAS GRANDES: ÁREA CENTRAL E LATERAIS
 ========================================================= */
 
-/*
-   A área principal permanece centralizada.
-   As laterais ocupam espaços próprios, sem invadir os cards.
-*/
-
 @media (min-width: 1650px) {
 
     .main-content {
@@ -1410,7 +1421,6 @@ td {
         display: block;
 
         position: fixed;
-
         z-index: 5;
 
         top: 245px;
@@ -1436,6 +1446,7 @@ td {
             calc(50% - var(--content-width) / 2 - var(--rail-width) - var(--layout-gap))
         );
     }
+
 }
 
 /* =========================================================
@@ -1453,6 +1464,7 @@ td {
         margin-left: auto;
         margin-right: auto;
     }
+
 }
 
 @media (max-width: 1100px) {
@@ -1469,6 +1481,7 @@ td {
         padding-left: 22px;
         padding-right: 22px;
     }
+
 }
 
 @media (max-width: 850px) {
@@ -1484,6 +1497,7 @@ td {
     .surface-card {
         width: 100%;
     }
+
 }
 
 /* =========================================================
@@ -1493,9 +1507,9 @@ td {
 @media (max-width: 520px) {
 
     body::before {
-        background-size: 260px;
-        background-position: center 40%;
-        opacity: .018;
+        background-size: cover;
+        background-position: center center;
+        opacity: .025;
     }
 
     .topbar {
@@ -1614,6 +1628,7 @@ td {
     .chat-message {
         max-width: 94%;
     }
+
 }
 
 /* =========================================================
@@ -1639,6 +1654,7 @@ td {
         right: 8px;
         bottom: 8px;
     }
+
 }
 
 /* =========================================================
@@ -1655,4 +1671,5 @@ td {
         animation-iteration-count: 1 !important;
         transition-duration: .01ms !important;
     }
+
 }
