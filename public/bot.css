@@ -1,0 +1,296 @@
+/* =========================================================
+   ASSISTENTE HUMIFY — estilos do bot
+   Usa as variáveis de cor definidas em style.css
+========================================================= */
+
+/* ---------- 1. Contêiner ---------- */
+.assistant {
+    position: fixed;
+    z-index: 100;
+    right: 22px;
+    bottom: 20px;
+    width: auto;
+}
+
+.assistant.is-open { width: min(400px, calc(100vw - 24px)); }
+
+/* ---------- 2. Botão flutuante (Foto1 → Foto2 ao passar o mouse) ---------- */
+.assistant-launcher {
+    position: relative;
+    display: block;
+    width: 92px;
+    height: 92px;
+    margin: 0 0 0 auto;
+    padding: 5px;
+    overflow: hidden;
+    isolation: isolate;
+    background: #fff8f4;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 7px 24px rgba(74, 40, 27, .28);
+    cursor: pointer;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.assistant-launcher[hidden] { display: none !important; }
+
+.launcher-img {
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    width: calc(100% - 10px);
+    height: calc(100% - 10px);
+    border-radius: 50%;
+    object-fit: cover;
+    transition: opacity .25s ease;
+}
+
+.launcher-img-hover { opacity: 0; }
+
+.assistant-launcher:focus-visible {
+    outline: 3px solid var(--pink);
+    outline-offset: 4px;
+}
+
+.assistant-launcher:focus-visible .launcher-img-rest { opacity: 0; }
+.assistant-launcher:focus-visible .launcher-img-hover { opacity: 1; }
+
+@media (hover: hover) {
+    .assistant-launcher:hover {
+        transform: translateY(-3px) scale(1.04);
+        box-shadow: 0 10px 28px rgba(74, 40, 27, .32);
+    }
+
+    .assistant-launcher:hover .launcher-img-rest { opacity: 0; }
+    .assistant-launcher:hover .launcher-img-hover { opacity: 1; }
+}
+
+/* Alerta crítico com o chat fechado */
+.assistant-launcher.has-alert { animation: alert-ring 1.6s ease-out infinite; }
+
+@keyframes alert-ring {
+    from { box-shadow: 0 0 0 0 rgba(168, 62, 54, .5), 0 7px 24px rgba(74, 40, 27, .28); }
+    to   { box-shadow: 0 0 0 18px rgba(168, 62, 54, 0), 0 7px 24px rgba(74, 40, 27, .28); }
+}
+
+/* ---------- 3. Janela de conversa ---------- */
+.assistant-panel {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: min(600px, calc(100dvh - 40px));
+    overflow: hidden;
+    background: #fffdfc;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    box-shadow: 0 16px 48px rgba(74, 40, 27, .22);
+}
+
+.assistant-panel[hidden] { display: none; }
+
+.assistant-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    background: linear-gradient(110deg, #fff0ed, #fffaf7);
+    border-bottom: 1px solid var(--line);
+}
+
+.assistant-avatar {
+    flex: 0 0 54px;
+    width: 54px;
+    height: 54px;
+    padding: 3px;
+    overflow: hidden;
+    background: #fff8f4;
+    border: 2px solid #fff;
+    border-radius: 50%;
+}
+
+.assistant-open-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.assistant-header-copy { flex: 1; min-width: 0; }
+.assistant-header-copy strong, .assistant-header-copy small { display: block; }
+.assistant-header-copy strong { color: var(--brown-dark); font-size: .9rem; }
+.assistant-header-copy small { color: var(--muted); font-size: .68rem; }
+
+.assistant-close {
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    color: var(--brown);
+    background: #fff;
+    border: 0;
+    border-radius: 50%;
+    font-size: 1.35rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+/* ---------- 4. Abas internas (Composteira | Matérias) ---------- */
+.assistant-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 6px;
+    background: var(--soft-pink);
+    border-bottom: 1px solid var(--line);
+}
+
+.assistant-tab {
+    padding: 7px 10px;
+    color: var(--brown);
+    background: transparent;
+    border: 0;
+    border-radius: 999px;
+    font-size: .74rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s, color .2s;
+}
+
+.assistant-tab[aria-selected="true"] { color: #fff; background: var(--brown); }
+
+/* ---------- 5. Mensagens ---------- */
+.assistant-messages {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    overflow-y: auto;
+    background-image: radial-gradient(rgba(132, 72, 46, .045) .8px, transparent .8px);
+    background-size: 14px 14px;
+}
+
+.chat-message {
+    max-width: 92%;
+    padding: 10px 12px;
+    border-radius: 14px;
+    font-size: .78rem;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+    animation: message-in .2s ease-out;
+}
+
+@keyframes message-in {
+    from { opacity: 0; transform: translateY(5px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.chat-message p { margin: 0 0 6px; }
+.chat-message p:last-child { margin-bottom: 0; }
+.chat-message ul { margin: 4px 0 6px; padding-left: 18px; }
+.chat-message li { margin: 3px 0; }
+
+.msg-title { color: var(--brown-dark); font-size: .84rem; font-weight: 800; }
+.msg-sub { margin-top: 9px !important; color: var(--brown); font-size: .72rem; font-weight: 800; letter-spacing: .02em; }
+
+.bot-message {
+    align-self: flex-start;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-bottom-left-radius: 4px;
+}
+
+.user-message {
+    align-self: flex-end;
+    color: #fff;
+    background: var(--brown);
+    border-bottom-right-radius: 4px;
+}
+
+/* ---------- 6. Menu de assuntos ---------- */
+.assistant-menu {
+    max-height: 108px;
+    padding: 9px 12px;
+    overflow-y: auto;
+    background: #fffdfc;
+    border-top: 1px solid var(--line);
+}
+
+.assistant-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.assistant-chips[hidden] { display: none; }
+
+.quick-reply {
+    padding: 6px 10px;
+    color: var(--brown);
+    background: var(--soft-pink);
+    border: 1px solid #efcfc5;
+    border-radius: 999px;
+    font-size: .68rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s;
+}
+
+.quick-reply:hover { background: #ffe2dc; }
+
+/* ---------- 7. Campo de mensagem ---------- */
+.assistant-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #fff;
+    border-top: 1px solid var(--line);
+}
+
+.assistant-form input {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 13px;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    outline: none;
+    font-size: .78rem;
+}
+
+.assistant-form input:focus {
+    border-color: var(--pink);
+    box-shadow: 0 0 0 3px rgba(255, 149, 149, .15);
+}
+
+.assistant-form button {
+    padding: 0 16px;
+    color: #fff;
+    background: var(--brown);
+    border: 0;
+    border-radius: 999px;
+    font-size: .74rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.assistant-form button:hover { background: var(--brown-dark); }
+
+/* ---------- 8. Responsivo ---------- */
+@media (max-width: 600px) {
+    .assistant { right: 12px; bottom: 12px; }
+    .assistant.is-open { width: calc(100vw - 24px); }
+    .assistant-launcher { width: 78px; height: 78px; }
+    .assistant-panel { height: min(580px, calc(100dvh - 24px)); }
+    .assistant-avatar { flex-basis: 46px; width: 46px; height: 46px; }
+    .chat-message { max-width: 96%; }
+}
+
+@media (max-width: 360px) {
+    .assistant { right: 8px; bottom: 8px; }
+    .assistant.is-open { width: calc(100vw - 16px); }
+    .assistant-launcher { width: 70px; height: 70px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .assistant-launcher, .launcher-img, .chat-message { transition: none; animation: none; }
+}

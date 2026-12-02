@@ -2,7 +2,8 @@
 /* =========================================================
    HUMIFY — PAINEL DE MONITORAMENTO
    Arquitetura: Model (dados), View (interface),
-   Controller (eventos e atualização)
+   Controller (eventos e atualização).
+   O chat fica em assistente.js e o conteúdo das matérias em disciplinas.js
    ========================================================= */
 
 'use strict';
@@ -547,7 +548,7 @@ class View {
 }
 
 /* =========================================================
-   5. CONTROLLER — EVENTOS, CHAT E CICLO DE ATUALIZAÇÃO
+   5. CONTROLLER — EVENTOS E CICLO DE ATUALIZAÇÃO
 ========================================================= */
 
 class Controller {
@@ -556,10 +557,7 @@ class Controller {
     this.view = new View();
 
     this.busy = false;
-    this.chatStep = 1;
-    this.chatOpened = false;
-
-    this.bindChat();
+    this.chat = new Assistente(this.model, this.view);
 
     document.querySelectorAll('[data-tab]').forEach(button => {
       button.addEventListener('click', () => {
@@ -569,19 +567,7 @@ class Controller {
 
     document.querySelectorAll('[data-open-chat]').forEach(button => {
       button.addEventListener('click', () => {
-        this.abrirChat();
-
-        const topic = button.dataset.openChat;
-
-        if (topic === 'jornada') {
-          this.respostaBot(
-            'Vamos fazer uma verificação guiada. Primeiro, observe a umidade filtrada. Depois vamos interpretar a temperatura e pensar nos cuidados necessários.'
-          );
-        }
-
-        if (topic === 'dados') {
-          this.respostaBot(this.resumoAtual());
-        }
+        this.chat.abrirTopico(button.dataset.openChat);
       });
     });
 
@@ -652,254 +638,6 @@ class Controller {
     });
   }
 
-  bindChat() {
-    const launcher = this.view.$('bot-launcher');
-    const panel = this.view.$('bot-panel');
-    const minimize = this.view.$('bot-minimize');
-    const form = this.view.$('bot-form');
-    const input = this.view.$('bot-input');
-    const quickReplies = this.view.$('bot-quick-replies');
-
-    if (launcher) {
-      launcher.addEventListener('click', () => {
-        this.abrirChat();
-      });
-    }
-
-    if (minimize) {
-      minimize.addEventListener('click', () => {
-        this.fecharChat();
-      });
-    }
-
-    if (form && input) {
-      form.addEventListener('submit', event => {
-        event.preventDefault();
-
-        const message = input.value.trim();
-
-        if (!message) return;
-
-        // Limpa o campo após enviar
-        input.value = '';
-
-        this.mensagemUsuario(message);
-        this.processarPergunta(message);
-
-        input.focus();
-      });
-    }
-
-    if (quickReplies) {
-      quickReplies.addEventListener('click', event => {
-        const button = event.target.closest('[data-question]');
-
-        if (!button) return;
-
-        const message = button.dataset.question;
-
-        this.mensagemUsuario(message);
-        this.processarPergunta(message);
-      });
-    }
-
-    if (panel) {
-      panel.hidden = true;
-    }
-
-    if (launcher) {
-      launcher.hidden = false;
-    }
-  }
-
-  abrirChat() {
-    this.chatOpened = true;
-
-    const panel = this.view.$('bot-panel');
-    const launcher = this.view.$('bot-launcher');
-    const input = this.view.$('bot-input');
-
-    if (panel) {
-      panel.hidden = false;
-    }
-
-    if (launcher) {
-      launcher.hidden = true;
-      launcher.setAttribute('aria-expanded', 'true');
-    }
-
-    if (input) {
-      input.focus();
-    }
-  }
-
-  fecharChat() {
-    this.chatOpened = false;
-
-    const panel = this.view.$('bot-panel');
-    const launcher = this.view.$('bot-launcher');
-
-    if (panel) {
-      panel.hidden = true;
-    }
-
-    if (launcher) {
-      launcher.hidden = false;
-      launcher.setAttribute('aria-expanded', 'false');
-    }
-  }
-
-  mensagemUsuario(text) {
-    this.adicionarMensagem(text, 'user-message');
-
-    this.chatStep = Math.min(3, this.chatStep + 1);
-
-    this.atualizarJornada();
-  }
-
-  respostaBot(text) {
-    this.adicionarMensagem(text, 'bot-message');
-  }
-
-  adicionarMensagem(text, type) {
-    const container = this.view.$('bot-messages');
-
-    if (!container) return;
-
-    const bubble = document.createElement('div');
-    const paragraph = document.createElement('p');
-
-    bubble.className = `chat-message ${type}`;
-
-    paragraph.textContent = text;
-
-    bubble.appendChild(paragraph);
-
-    container.appendChild(bubble);
-
-    container.scrollTop = container.scrollHeight;
-  }
-
-  atualizarJornada() {
-    const label = this.view.$('journey-progress-label');
-    const fill = this.view.$('journey-progress-fill');
-
-    if (label) {
-      label.textContent = `Etapa ${this.chatStep} de 3`;
-    }
-
-    if (fill) {
-      fill.style.width = `${(this.chatStep / 3) * 100}%`;
-    }
-
-    document.querySelectorAll('.journey-step').forEach((step, index) => {
-      step.classList.toggle(
-        'is-current',
-        index + 1 === this.chatStep
-      );
-
-      step.classList.toggle(
-        'is-complete',
-        index + 1 < this.chatStep
-      );
-    });
-  }
-
-  resumoAtual() {
-    const u = this.model.ultimo;
-
-    if (!u) {
-      return 'Ainda não recebi uma leitura válida do equipamento. Assim que os dados chegarem, poderei interpretar a umidade e a temperatura com você. Se estiver testando a interface, acrescente ?demo ao endereço para visualizar dados demonstrativos.';
-    }
-
-    const umid = numeroValido(u.filtrada)
-      ? `${u.filtrada.toFixed(1)}%`
-      : 'indisponível';
-
-    const temp = numeroValido(u.temp)
-      ? `${u.temp.toFixed(1)} °C`
-      : 'indisponível';
-
-    const st = this.view.status(u, this.model.erro);
-
-    return `A leitura mais recente indica umidade filtrada de ${umid} e temperatura de ${temp}. A situação do painel é: ${st.rotulo.toLowerCase()}. ${st.msg}`;
-  }
-
-  processarPergunta(message) {
-    const q = message.toLocaleLowerCase('pt-BR');
-
-    const u = this.model.ultimo;
-
-    let answer;
-
-    if (/umidade|úmid|seco|molhad|água|agua/.test(q)) {
-
-      if (!u || !numeroValido(u.filtrada)) {
-        answer = 'Ainda não tenho uma leitura válida de umidade. Confira se o equipamento está enviando dados. Para experimentar a conversa sem o sensor, abra o endereço do painel acrescentando ?demo.';
-
-      } else {
-        const value = u.filtrada;
-
-        if (value < IDEAL.umid[0]) {
-          answer = `A umidade filtrada está em ${value.toFixed(1)}%. A referência do painel é de 70 a 85%. O valor está abaixo dessa faixa. Verifique o substrato e, se ele também estiver seco ao toque, umedeça gradualmente. Evite adicionar muita água de uma só vez.`;
-
-        } else if (value > IDEAL.umid[1]) {
-          answer = `A umidade filtrada está em ${value.toFixed(1)}%, acima da referência de 70 a 85%. Confira se há água acumulada e se a drenagem está funcionando. Evite acrescentar água até entender a condição do substrato.`;
-
-        } else {
-          answer = `Ótimo: a umidade filtrada está em ${value.toFixed(1)}%, dentro da faixa de referência de 70 a 85%. Continue acompanhando a tendência, pois uma leitura isolada não representa todo o substrato.`;
-        }
-      }
-
-    } else if (/temperatura|calor|frio|quente/.test(q)) {
-
-      if (!u || !numeroValido(u.temp)) {
-        answer = 'Ainda não recebi uma temperatura válida. Verifique o sensor e a conexão do equipamento.';
-
-      } else {
-        const value = u.temp;
-
-        answer = `A temperatura registrada é ${value.toFixed(1)} °C. O painel utiliza 20 a 25 °C como faixa de referência. ${
-          value < 20
-            ? 'Está abaixo da referência; observe se o ambiente está muito frio.'
-            : value > 25
-              ? 'Está acima da referência; mantenha a composteira protegida do sol e observe a ventilação.'
-              : 'Está dentro da faixa de referência.'
-        } Considere também as condições físicas do substrato.`;
-      }
-
-    } else if (/bomba/.test(q)) {
-
-      answer = u
-        ? `O estado informado pela última leitura é: bomba ${u.bomba ? 'ligada' : 'desligada'}. Essa informação mostra o estado recebido do equipamento; não significa, por si só, que seja necessário ligar ou desligar manualmente.`
-        : 'Ainda não recebi o estado da bomba. Quando o equipamento enviar uma leitura válida, poderei informar o estado registrado.';
-
-    } else if (/ideal|faixa|70|85|referência|referencia/.test(q)) {
-
-      answer = 'Para a umidade do substrato, o painel destaca a faixa de 70 a 85%. Abaixo de 70%, avalie se o material está ressecando. Acima de 85%, verifique excesso de água e drenagem. Para temperatura, a faixa de referência configurada é de 20 a 25 °C. Essas faixas são referências de acompanhamento e devem ser consideradas junto com a avaliação física do material.';
-
-    } else if (/filtro|média|media|bruta|filtrad/.test(q)) {
-
-      answer = 'A linha cinza representa a leitura bruta, recebida diretamente do sensor. A linha verde representa a leitura filtrada pela média móvel: o sistema calcula a média de um conjunto de medições recentes. Isso reduz o efeito de picos isolados e deixa a tendência mais fácil de interpretar, mas pode gerar um pequeno atraso diante de mudanças rápidas.';
-
-    } else if (/cuid|composteira|minhoca|alimento|substrato|dica/.test(q)) {
-
-      answer = 'Vamos aos cuidados básicos: mantenha o substrato úmido como uma esponja torcida, sem encharcar; proteja a composteira do sol direto; mantenha ventilação e drenagem; evite carnes, laticínios e frituras; e observe o material antes de corrigir a umidade. Quer começar verificando a umidade ou a temperatura?';
-
-    } else if (/ajuda|olá|ola|oi|bom dia|boa tarde/.test(q)) {
-
-      answer = `Olá! ${this.resumoAtual()} Você também pode me perguntar sobre umidade, temperatura, bomba de água, faixa ideal ou filtro de média móvel.`;
-
-    } else {
-
-      answer = `Posso ajudar com umidade, temperatura, bomba de água, faixa ideal, leitura bruta e filtrada ou cuidados com o substrato. ${this.resumoAtual()}`;
-    }
-
-    window.setTimeout(() => {
-      this.respostaBot(answer);
-    }, 250);
-  }
-
   async ciclo() {
     if (this.busy) return;
 
@@ -943,7 +681,7 @@ class Controller {
       const launcher = this.view.$('bot-launcher');
 
       if (launcher) {
-        if (state.nivel === 2 && !this.chatOpened) {
+        if (state.nivel === 2 && !this.chat.aberto) {
           launcher.classList.add('has-alert');
         } else {
           launcher.classList.remove('has-alert');

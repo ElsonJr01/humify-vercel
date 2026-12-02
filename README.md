@@ -40,3 +40,18 @@ Os campos numéricos são validados pela API. `bruta` e `filtrada` devem estar e
 - A variável `API_KEY` protege o endpoint de escrita. Gere uma chave longa e aleatória e configure a mesma no firmware do dispositivo.
 - O gráfico de umidade apresenta a leitura bruta e a filtrada recebidas da API. O cálculo da média móvel deve ser realizado no firmware ou no processo que envia `filtrada`; o dashboard apenas exibe o valor informado.
 - O intervalo ideal mostrado é um parâmetro de referência do projeto e deve ser validado conforme o substrato e a calibração do sensor.
+
+## Estrutura de arquivos do painel
+| Arquivo | Função |
+|---|---|
+| `public/index.html` | Estrutura da página, abas e janela do assistente |
+| `public/style.css` | Estilos gerais do painel |
+| `public/bot.css` | Estilos do assistente Humify (botão, janela, abas e mensagens) |
+| `public/app.js` | Painel: Model (dados), View (gráficos) e Controller (ciclo) |
+| `public/assistente.js` | Chat do Humify e suas respostas |
+| `public/disciplinas.js` | Texto das matérias que o bot explica (somente dados) |
+| `api/data.js` | API: POST do ESP32 e GET do painel |
+| `DISCIPLINAS.md` | Onde cada matéria aparece no sistema |
+
+## Assistente
+Com o chat fechado, aparece a Foto1; ao passar o mouse (ou focar com o teclado) troca para a Foto2. A janela tem duas abas: Composteira e Matérias.
