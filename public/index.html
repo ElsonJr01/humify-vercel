@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HUMIFY</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><div class="brand"><div class="logo-slot"><img src="logo.svg" alt="Logo do Humify"></div><h1>HUMIFY</h1></div><span id="badge" class="badge">sem dados</span></header>
+<main>
+  <section class="cards">
+    <div class="card"><small>Umidade filtrada</small><b id="v-fil">--</b></div>
+    <div class="card"><small>Umidade bruta</small><b id="v-bru">--</b></div>
+    <div class="card"><small>Temperatura</small><b id="v-tmp">--</b></div>
+    <div class="card"><small>Umidade do ar</small><b id="v-ar">--</b></div>
+    <div class="card"><small>Bomba</small><b id="v-bomba">--</b></div>
+    <div class="card"><small>Última leitura</small><b id="v-ts">--</b></div>
+  </section>
+  <section class="card"><canvas id="grafico" height="110"></canvas></section>
+  <div id="mundo" aria-hidden="true"></div>
+</main>
+<aside id="bot">
+  <div id="bot-msg" role="status">Oi! Sou a Dona Minhoca 🪱</div>
+  <button id="bot-btn" aria-label="Nova dica sobre minhocas">🪱 Dica</button>
+</aside>
+<div vw class="enabled"><div vw-access-button class="active"></div>
+<div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div></div>
+<script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+<script>new window.VLibras.Widget('https://vlibras.gov.br/app');</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="app.js"></script>
+</body></html>
