@@ -1,31 +1,43 @@
+
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
 
 /* =========================================================
    01. VARIÁVEIS E CONFIGURAÇÕES GERAIS
 ========================================================= */
+
 :root {
     color-scheme: light;
+
     --pink: #ff9595;
     --brown: #84482e;
     --brown-dark: #60331f;
+
     --ink: #39271f;
     --muted: #806e65;
+
     --paper: #fff9f6;
     --surface: #ffffff;
+
     --line: #f0dfd8;
     --soft-pink: #fff0ed;
+
     --ideal: #dcecdf;
     --ideal-line: #78a987;
+
     --danger: #a83e36;
     --warning: #a66b22;
     --success: #477b58;
+
     --shadow: 0 8px 28px rgba(92, 49, 31, .07);
+
     --content-width: 1180px;
     --rail-width: 205px;
     --layout-gap: 24px;
 }
 
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+}
 
 html {
     min-width: 320px;
@@ -35,58 +47,91 @@ html {
 body {
     position: relative;
     isolation: isolate;
+
     margin: 0;
     min-width: 320px;
+
     background: var(--paper);
     color: var(--ink);
-    font-family: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+    font-family: 'DM Sans', system-ui, -apple-system,
+        BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
     line-height: 1.5;
 }
 
-button, input, a { font: inherit; }
+button,
+input,
+a {
+    font: inherit;
+}
 
-button:focus-visible, a:focus-visible {
+button:focus-visible,
+a:focus-visible {
     outline: 3px solid var(--pink);
     outline-offset: 3px;
 }
 
-img { max-width: 100%; }
+img {
+    max-width: 100%;
+}
 
 /* =========================================================
    02. FUNDO E IDENTIDADE VISUAL
 ========================================================= */
+
 body {
-    background-image: radial-gradient(circle at 50% 15%, rgba(255, 149, 149, .075), transparent 45%);
+    background-image:
+        radial-gradient(
+            circle at 50% 15%,
+            rgba(255, 149, 149, .075),
+            transparent 45%
+        );
 }
 
-/* Marca d'água ampliada, preenchendo a área da janela */
+/*
+   Marca d'água ampliada.
+   A imagem ocupa toda a área da janela e permanece
+   atrás dos elementos da interface.
+*/
+
 body::before {
     content: '';
+
     position: fixed;
     inset: 0;
+
     z-index: -1;
     pointer-events: none;
+
     background-image: url('humify-mark.svg');
     background-repeat: no-repeat;
     background-position: center center;
     background-size: cover;
+
     opacity: .045;
 }
 
 /* =========================================================
    03. TELA DE INICIALIZAÇÃO
 ========================================================= */
+
 .boot-screen {
     position: fixed;
     inset: 0;
     z-index: 1000;
+
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 28px;
+
     background: var(--paper);
-    transition: opacity .45s ease, visibility .45s ease;
+
+    transition:
+        opacity .45s ease,
+        visibility .45s ease;
 }
 
 .boot-screen.is-hidden {
@@ -104,53 +149,75 @@ body::before {
 
 .boot-loader {
     position: relative;
+
     width: 100px;
     height: 4px;
+
     overflow: hidden;
+
     background: #f1d9d0;
     border-radius: 10px;
 }
 
 .boot-loader::after {
     content: '';
+
     position: absolute;
     inset: 0;
+
     width: 40%;
+
     background: var(--brown);
     border-radius: 10px;
+
     animation: loading 1.1s ease-in-out infinite;
 }
 
 @keyframes loading {
-    from { transform: translateX(-110%); }
-    to { transform: translateX(260%); }
+    from {
+        transform: translateX(-110%);
+    }
+
+    to {
+        transform: translateX(260%);
+    }
 }
 
 /* =========================================================
    04. ESTRUTURA PRINCIPAL
 ========================================================= */
+
 .app-shell {
     position: relative;
     z-index: 1;
+
     width: 100%;
     min-height: 100vh;
+
     opacity: 0;
+
     transition: opacity .35s ease;
 }
 
-.app-shell.is-ready { opacity: 1; }
+.app-shell.is-ready {
+    opacity: 1;
+}
 
 /* =========================================================
    05. CABEÇALHO
 ========================================================= */
+
 .topbar {
     width: 100%;
     min-height: 82px;
+
     padding: 12px clamp(16px, 3vw, 44px);
+
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 18px;
+
     background: rgba(255, 255, 255, .96);
     border-bottom: 1px solid var(--line);
 }
@@ -163,8 +230,10 @@ body::before {
 
 .brand-logo {
     display: block;
+
     width: min(270px, 48vw);
     height: 62px;
+
     object-fit: contain;
     object-position: left center;
 }
@@ -173,12 +242,14 @@ body::before {
     display: flex;
     align-items: center;
     gap: 9px;
+
     flex-shrink: 0;
 }
 
 .connection-dot {
     width: 9px;
     height: 9px;
+
     border-radius: 50%;
     background: #aaa;
 }
@@ -188,14 +259,19 @@ body::before {
     box-shadow: 0 0 0 4px #477b581a;
 }
 
-.connection-dot.warning { background: var(--warning); }
+.connection-dot.warning {
+    background: var(--warning);
+}
 
 .badge {
     padding: 7px 12px;
+
     color: var(--brown);
     background: var(--soft-pink);
+
     border: 1px solid #f5d1c9;
     border-radius: 99px;
+
     font-size: .78rem;
     font-weight: 700;
 }
@@ -221,29 +297,43 @@ body::before {
 /* =========================================================
    06. NAVEGAÇÃO
 ========================================================= */
+
 .tabs {
     width: 100%;
+
     display: flex;
     align-items: center;
     gap: 8px;
+
     padding: 12px clamp(12px, 3vw, 44px);
+
     background: rgba(255, 255, 255, .96);
     border-bottom: 1px solid var(--line);
+
     overflow-x: auto;
     scrollbar-width: thin;
 }
 
 .tab {
     flex-shrink: 0;
+
     padding: 9px 17px;
+
     color: var(--muted);
     background: transparent;
+
     border: 1px solid transparent;
     border-radius: 999px;
+
     font-weight: 700;
     white-space: nowrap;
+
     cursor: pointer;
-    transition: background .2s, color .2s, border .2s;
+
+    transition:
+        background .2s,
+        color .2s,
+        border .2s;
 }
 
 .tab:hover {
@@ -260,10 +350,13 @@ body::before {
 /* =========================================================
    07. CONTEÚDO PRINCIPAL
 ========================================================= */
+
 .main-content {
     width: 100%;
     max-width: var(--content-width);
+
     margin: 0 auto;
+
     padding: 24px 20px 130px;
 }
 
@@ -272,26 +365,33 @@ body::before {
     min-width: 0;
 }
 
-.painel[hidden] { display: none; }
+.painel[hidden] {
+    display: none;
+}
 
 .section-heading {
     display: flex;
     justify-content: space-between;
     align-items: end;
     gap: 14px;
+
     margin: 8px 0 20px;
 }
 
 .section-heading h2 {
     margin: 4px 0 0;
+
     color: var(--brown-dark);
+
     font-size: clamp(1.45rem, 2.5vw, 2rem);
     line-height: 1.15;
 }
 
 .eyebrow {
     display: block;
+
     color: #b46b5f;
+
     font-size: .68rem;
     font-weight: 800;
     letter-spacing: .13em;
@@ -305,14 +405,19 @@ body::before {
 /* =========================================================
    08. AVISO DE STATUS
 ========================================================= */
+
 .status-banner {
     width: 100%;
+
     margin-bottom: 22px;
     padding: 14px 17px;
+
     color: var(--muted);
     background: var(--surface);
+
     border: 1px solid var(--line);
     border-radius: 12px;
+
     font-weight: 700;
 }
 
@@ -342,64 +447,92 @@ body::before {
 /* =========================================================
    09. INDICADORES E MÉTRICAS
 ========================================================= */
+
 .metric-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 14px;
+
     margin-bottom: 18px;
 }
 
-.metric-card, .surface-card {
+.metric-card,
+.surface-card {
     min-width: 0;
+
     background: rgba(255, 255, 255, .96);
+
     border: 1px solid var(--line);
     border-radius: 16px;
+
     box-shadow: var(--shadow);
 }
 
 .metric-card {
     position: relative;
     overflow: hidden;
+
     padding: 19px;
 }
 
 .metric-card::before {
     content: '';
+
     position: absolute;
     left: 0;
     top: 0;
     bottom: 0;
+
     width: 4px;
+
     background: var(--pink);
 }
 
 .metric-primary {
-    background: linear-gradient(135deg, #fff 0%, #fff5f2 100%);
+    background: linear-gradient(
+        135deg,
+        #fff 0%,
+        #fff5f2 100%
+    );
 }
 
 .metric-label {
     display: block;
+
     color: var(--muted);
+
     font-size: .82rem;
     font-weight: 700;
 }
 
 .metric-value {
     display: block;
+
     margin: 9px 0 8px;
+
     color: var(--brown);
+
     font-size: clamp(1.65rem, 3vw, 2.25rem);
     line-height: 1.2;
     font-weight: 800;
+
     overflow-wrap: anywhere;
 }
 
-.metric-word { font-size: 1.4rem; }
-.metric-time { font-size: 1.35rem; }
+.metric-word {
+    font-size: 1.4rem;
+}
 
-.metric-card p, .helper-text {
+.metric-time {
+    font-size: 1.35rem;
+}
+
+.metric-card p,
+.helper-text {
     margin: 0;
+
     color: var(--muted);
+
     font-size: .78rem;
     line-height: 1.55;
 }
@@ -407,16 +540,20 @@ body::before {
 /* =========================================================
    10. CARDS E PAINÉIS
 ========================================================= */
+
 .content-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
 }
 
-.surface-card { padding: clamp(16px, 2vw, 24px); }
+.surface-card {
+    padding: clamp(16px, 2vw, 24px);
+}
 
 .surface-card h3 {
     margin: 0 0 13px;
+
     color: var(--brown-dark);
     font-size: 1.05rem;
 }
@@ -426,23 +563,31 @@ body::before {
     justify-content: space-between;
     align-items: flex-start;
     gap: 12px;
+
     margin-bottom: 15px;
 }
 
-.card-heading h3 { margin: 3px 0 0; }
+.card-heading h3 {
+    margin: 3px 0 0;
+}
 
 .card-subtitle {
     margin: 4px 0 0;
+
     color: var(--muted);
     font-size: .82rem;
 }
 
-.surface-card .helper-text { margin-top: 12px; }
+.surface-card .helper-text {
+    margin-top: 12px;
+}
 
 /* =========================================================
    11. CONDIÇÕES IDEAIS
 ========================================================= */
-.ideal-list, .care-list {
+
+.ideal-list,
+.care-list {
     margin: 0;
     padding: 0;
     list-style: none;
@@ -453,13 +598,21 @@ body::before {
     justify-content: space-between;
     align-items: flex-start;
     gap: 14px;
+
     padding: 12px 0;
+
     border-bottom: 1px solid var(--line);
+
     font-size: .88rem;
 }
 
-.ideal-list li:last-child { border-bottom: 0; }
-.ideal-list span { color: var(--muted); }
+.ideal-list li:last-child {
+    border-bottom: 0;
+}
+
+.ideal-list span {
+    color: var(--muted);
+}
 
 .ideal-list strong {
     color: var(--brown);
@@ -469,6 +622,7 @@ body::before {
 /* =========================================================
    12. TABELAS
 ========================================================= */
+
 .table-wrap {
     width: 100%;
     overflow-x: auto;
@@ -480,31 +634,42 @@ table {
     font-size: .84rem;
 }
 
-td, th {
+td,
+th {
     padding: 10px 8px;
+
     text-align: left;
     border-bottom: 1px solid var(--line);
+
     white-space: nowrap;
 }
 
 th {
     color: var(--muted);
+
     font-size: .72rem;
     text-transform: uppercase;
     letter-spacing: .04em;
 }
 
-td { color: var(--ink); }
+td {
+    color: var(--ink);
+}
 
 /* =========================================================
    13. GRÁFICOS E LEGENDA
 ========================================================= */
-.chart-card { padding: clamp(16px, 2.5vw, 28px); }
+
+.chart-card {
+    padding: clamp(16px, 2.5vw, 28px);
+}
 
 .chart-wrap {
     position: relative;
+
     width: 100%;
     height: clamp(250px, 38vw, 420px);
+
     margin: 8px 0 22px;
 }
 
@@ -513,11 +678,15 @@ td { color: var(--ink); }
     height: 100% !important;
 }
 
-.chart-explanation { max-width: 100%; }
+.chart-explanation {
+    max-width: 100%;
+}
 
 .chart-explanation p {
     margin: 7px 0 19px;
+
     color: #66554d;
+
     font-size: .9rem;
     line-height: 1.75;
 }
@@ -526,7 +695,9 @@ td { color: var(--ink); }
     display: flex;
     align-items: center;
     gap: 10px;
+
     margin-top: 16px;
+
     color: var(--brown-dark);
     font-size: .9rem;
 }
@@ -534,8 +705,10 @@ td { color: var(--ink); }
 .legend-swatch {
     display: inline-block;
     flex-shrink: 0;
+
     width: 28px;
     height: 12px;
+
     border-radius: 4px;
 }
 
@@ -557,16 +730,24 @@ td { color: var(--ink); }
 /* =========================================================
    14. EXPLICAÇÕES E OBSERVAÇÕES
 ========================================================= */
+
 .note-panel {
     margin-top: 20px;
     padding: 16px 18px;
+
     background: var(--soft-pink);
+
     border-left: 4px solid var(--pink);
     border-radius: 12px;
 }
 
-.note-panel strong { color: var(--brown); }
-.note-panel p { margin: 5px 0 0; }
+.note-panel strong {
+    color: var(--brown);
+}
+
+.note-panel p {
+    margin: 5px 0 0;
+}
 
 .care-list {
     padding-left: 20px;
@@ -575,7 +756,9 @@ td { color: var(--ink); }
 
 .care-list li {
     padding: 5px 0 9px;
+
     color: #66554d;
+
     font-size: .9rem;
     line-height: 1.65;
 }
@@ -589,14 +772,22 @@ td { color: var(--ink); }
 /* =========================================================
    15. FAIXA VISUAL DA MARCA
 ========================================================= */
+
 .brand-strip {
     display: flex;
     align-items: center;
     justify-content: flex-end;
+
     height: 86px;
     margin-top: 18px;
     padding: 10px 22px;
-    background: linear-gradient(100deg, var(--brown), #a75f46);
+
+    background: linear-gradient(
+        100deg,
+        var(--brown),
+        #a75f46
+    );
+
     border-radius: 14px;
     overflow: hidden;
 }
@@ -604,103 +795,144 @@ td { color: var(--ink); }
 .brand-strip img {
     width: 64px;
     height: 64px;
+
     object-fit: contain;
     opacity: .85;
+
     filter: brightness(0) invert(1);
 }
 
 /* =========================================================
    16. PAINÉIS LATERAIS
 ========================================================= */
-.side-rail { display: none; }
+
+.side-rail {
+    display: none;
+}
 
 .side-card {
     padding: 17px;
+
     background: rgba(255, 255, 255, .96);
+
     border: 1px solid var(--line);
     border-radius: 17px;
+
     box-shadow: 0 8px 26px rgba(92, 49, 31, .055);
+
     backdrop-filter: blur(8px);
 }
 
 .side-card h3 {
     margin: 5px 0 8px;
+
     color: var(--brown-dark);
+
     font-size: .98rem;
     line-height: 1.3;
 }
 
-.side-intro, .side-tip-card p {
+.side-intro,
+.side-tip-card p {
     margin: 0;
+
     color: var(--muted);
+
     font-size: .76rem;
     line-height: 1.6;
 }
 
-/* 16.1. PAINEL INFORMATIVO DE COMPOSTAGEM */
-.compost-card { padding: 17px 15px; }
+/* =========================================================
+   16.1. NOVO PAINEL INFORMATIVO DE COMPOSTAGEM
+========================================================= */
+
+.compost-card {
+    padding: 17px 15px;
+}
 
 .compost-card h3 {
     margin: 7px 0 9px;
+
     color: var(--brown-dark);
+
     font-size: 1.02rem;
     line-height: 1.35;
 }
 
-.compost-card .side-intro { margin-bottom: 17px; }
+.compost-card .side-intro {
+    margin-bottom: 17px;
+}
 
 .compost-info {
     display: flex;
     flex-direction: column;
     gap: 0;
+
     margin-bottom: 16px;
 }
 
 .compost-info-item {
     display: grid;
     grid-template-columns: 34px minmax(0, 1fr);
+
     align-items: start;
     gap: 9px;
+
     padding: 12px 0;
+
     border-bottom: 1px solid var(--line);
 }
 
-.compost-info-item:last-child { border-bottom: none; }
+.compost-info-item:last-child {
+    border-bottom: none;
+}
 
 .compost-icon {
     display: grid;
     place-items: center;
+
     width: 33px;
     height: 33px;
+
     background: var(--soft-pink);
+
     border-radius: 10px;
+
     font-size: 1rem;
 }
 
 .compost-info-item strong {
     display: block;
+
     margin-bottom: 4px;
+
     color: var(--brown-dark);
+
     font-size: .76rem;
     line-height: 1.4;
 }
 
 .compost-info-item p {
     margin: 0;
+
     color: var(--muted);
+
     font-size: .68rem;
     line-height: 1.55;
 }
 
 /* Cartão de curiosidade */
+
 .side-tip-card {
     margin-top: 12px;
     padding: 16px;
+
     background: rgba(255, 240, 237, .94);
 }
 
 .side-tip-card h3 {
     margin: 7px 0;
+
     color: var(--brown-dark);
     font-size: .92rem;
 }
@@ -711,17 +943,26 @@ td { color: var(--ink); }
     line-height: 1.65;
 }
 
-/* 16.2. BOTÕES LATERAIS */
+/* =========================================================
+   16.2. BOTÕES LATERAIS
+========================================================= */
+
 .side-action {
     width: 100%;
+
     padding: 9px 11px;
+
     color: #fff;
     background: var(--brown);
+
     border: 0;
     border-radius: 999px;
+
     font-size: .72rem;
     font-weight: 700;
+
     cursor: pointer;
+
     transition: background .2s, transform .2s;
 }
 
@@ -740,18 +981,26 @@ td { color: var(--ink); }
     background: #ffe3dd;
 }
 
-/* 16.3. RESUMO INTELIGENTE */
+/* =========================================================
+   16.3. RESUMO INTELIGENTE
+========================================================= */
+
 .quick-reading {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 8px;
+
     padding: 10px 0;
+
     border-bottom: 1px solid var(--line);
+
     font-size: .7rem;
 }
 
-.quick-reading span { color: var(--muted); }
+.quick-reading span {
+    color: var(--muted);
+}
 
 .quick-reading strong {
     color: var(--brown);
@@ -762,9 +1011,12 @@ td { color: var(--ink); }
 .quick-status {
     margin: 12px 0;
     padding: 10px;
+
     color: var(--brown-dark);
     background: var(--soft-pink);
+
     border-radius: 10px;
+
     font-size: .69rem;
     line-height: 1.5;
 }
@@ -772,7 +1024,9 @@ td { color: var(--ink); }
 .side-watermark {
     display: grid;
     place-items: center;
+
     margin-top: 18px;
+
     opacity: .12;
 }
 
@@ -783,109 +1037,153 @@ td { color: var(--ink); }
 }
 
 /* =========================================================
-   17. ASSISTENTE HUMIFY — IMAGENS PERSONALIZADAS
+   17. ASSISTENTE HUMIFY
 ========================================================= */
+
 .assistant {
     position: fixed;
     z-index: 100;
+
     right: 22px;
     bottom: 20px;
+
     width: min(390px, calc(100vw - 28px));
+
     display: block;
+
     padding: 0;
+
     background: transparent;
     border: 0;
+
     box-shadow: none;
     backdrop-filter: none;
 }
 
-/* Bot fechado: somente a imagem Foto1BotHumify.svg */
+/* Botão de abertura */
+
 .assistant-launcher {
-    position: relative;
-    width: 112px;
-    height: 112px;
-    margin-left: auto;
-    padding: 0;
-    display: flex;
+    width: 100%;
+
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 10px;
+    gap: 11px;
     align-items: center;
-    justify-content: center;
-    overflow: visible;
-    background: transparent;
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
+
+    padding: 12px 15px;
+
+    background: rgba(255, 255, 255, .97);
+
+    border: 1px solid var(--line);
+    border-radius: 18px;
+
+    box-shadow: 0 10px 32px rgba(74, 40, 27, .16);
+
+    text-align: left;
     cursor: pointer;
-    text-align: center;
-    transition: transform .2s ease;
+
+    transition: transform .2s, box-shadow .2s;
 }
 
 .assistant-launcher:hover {
-    transform: scale(1.06);
-    background: transparent;
-    box-shadow: none;
+    transform: translateY(-2px);
+    box-shadow: 0 14px 36px rgba(74, 40, 27, .2);
 }
 
-.assistant-launcher:focus-visible {
-    outline: 3px solid var(--pink);
-    outline-offset: 4px;
-    border-radius: 50%;
+.assistant-launcher-avatar,
+.assistant-avatar {
+    display: grid;
+    place-items: center;
+
+    width: 44px;
+    height: 44px;
+
+    background: var(--soft-pink);
+    border-radius: 13px;
 }
 
-.assistant-launcher-image {
-    display: block;
-    width: 100%;
-    height: 100%;
+.assistant-launcher-avatar img,
+.assistant-avatar img {
+    width: 36px;
+    height: 36px;
     object-fit: contain;
 }
 
-/* Esconde textos e elementos antigos do botão fechado */
-.assistant-launcher-copy,
-.assistant-launcher-avatar,
+.assistant-launcher-copy {
+    min-width: 0;
+}
+
+.assistant-launcher-copy strong,
+.assistant-launcher-copy small {
+    display: block;
+}
+
+.assistant-launcher-copy strong {
+    color: var(--brown);
+    font-size: .85rem;
+}
+
+.assistant-launcher-copy small {
+    margin-top: 2px;
+
+    color: var(--muted);
+    font-size: .72rem;
+}
+
 .assistant-launcher-indicator {
-    display: none !important;
+    width: 9px;
+    height: 9px;
+
+    background: var(--success);
+    border-radius: 50%;
+
+    box-shadow: 0 0 0 4px #477b5818;
+}
+
+.assistant-launcher.has-alert .assistant-launcher-indicator {
+    background: var(--warning);
+    box-shadow: 0 0 0 4px #a66b2218;
 }
 
 /* Janela de conversa */
+
 .assistant-panel {
     width: 100%;
     height: min(540px, calc(100dvh - 42px));
+
     display: flex;
     flex-direction: column;
+
     overflow: hidden;
+
     background: #fffdfc;
+
     border: 1px solid var(--line);
     border-radius: 20px;
+
     box-shadow: 0 16px 48px rgba(74, 40, 27, .2);
 }
 
-.assistant-panel[hidden] { display: none; }
+.assistant-panel[hidden] {
+    display: none;
+}
 
-/* Cabeçalho da conversa com Foto2BotHumify.svg */
+/* Cabeçalho da conversa */
+
 .assistant-header {
     display: flex;
     align-items: center;
     gap: 10px;
+
     padding: 13px 15px;
-    background: linear-gradient(110deg, #fff0ed, #fffaf7);
+
+    background: linear-gradient(
+        110deg,
+        #fff0ed,
+        #fffaf7
+    );
+
     border-bottom: 1px solid var(--line);
-}
-
-.assistant-avatar {
-    display: grid;
-    place-items: center;
-    flex: 0 0 58px;
-    width: 58px;
-    height: 58px;
-    overflow: hidden;
-    background: transparent;
-    border-radius: 0;
-}
-
-.assistant-open-image {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
 }
 
 .assistant-header-copy {
@@ -911,90 +1209,132 @@ td { color: var(--ink); }
 .assistant-close {
     display: grid;
     place-items: center;
-    flex: 0 0 32px;
+
     width: 32px;
     height: 32px;
+
     color: var(--brown);
     background: #fff;
+
     border: 0;
     border-radius: 50%;
+
     font-size: 1.35rem;
     cursor: pointer;
 }
 
 /* Mensagens */
+
 .assistant-messages {
     flex: 1;
     min-height: 0;
+
     display: flex;
     flex-direction: column;
     gap: 10px;
+
     padding: 15px;
+
     overflow-y: auto;
-    background-image: radial-gradient(rgba(132, 72, 46, .045) .8px, transparent .8px);
+
+    background-image: radial-gradient(
+        rgba(132, 72, 46, .045) .8px,
+        transparent .8px
+    );
+
     background-size: 14px 14px;
 }
 
 .chat-message {
     max-width: 88%;
+
     padding: 10px 12px;
+
     border-radius: 14px;
+
     font-size: .78rem;
     line-height: 1.55;
+
     overflow-wrap: anywhere;
+
     animation: message-in .2s ease-out;
 }
 
 @keyframes message-in {
-    from { opacity: 0; transform: translateY(5px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
-.chat-message p { margin: 0; }
+.chat-message p {
+    margin: 0;
+}
 
 .bot-message {
     align-self: flex-start;
+
     color: var(--ink);
     background: #fff;
+
     border: 1px solid var(--line);
     border-bottom-left-radius: 4px;
 }
 
 .user-message {
     align-self: flex-end;
+
     color: #fff;
     background: var(--brown);
+
     border-bottom-right-radius: 4px;
 }
 
 /* Respostas rápidas */
+
 .assistant-quick-replies {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
+
     padding: 0 12px 10px;
+
     background: #fffdfc;
 }
 
 .quick-reply {
     padding: 6px 9px;
+
     color: var(--brown);
     background: var(--soft-pink);
+
     border: 1px solid #efcfc5;
     border-radius: 999px;
+
     font-size: .66rem;
     font-weight: 700;
+
     cursor: pointer;
 }
 
-.quick-reply:hover { background: #ffe2dc; }
+.quick-reply:hover {
+    background: #ffe2dc;
+}
 
 /* Campo de mensagem */
+
 .assistant-form {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px;
+
     padding: 11px;
+
     background: #fff;
     border-top: 1px solid var(--line);
 }
@@ -1002,12 +1342,18 @@ td { color: var(--ink); }
 .assistant-form input {
     width: 100%;
     min-width: 0;
+
     padding: 10px 13px;
+
     color: var(--ink);
+
     background: #fff;
+
     border: 1px solid var(--line);
     border-radius: 999px;
+
     outline: none;
+
     font: inherit;
     font-size: .76rem;
 }
@@ -1019,26 +1365,37 @@ td { color: var(--ink); }
 
 .assistant-form button {
     padding: 0 15px;
+
     color: #fff;
     background: var(--brown);
+
     border: 0;
     border-radius: 999px;
+
     font-size: .73rem;
     font-weight: 700;
+
     cursor: pointer;
 }
 
-.assistant-form button:hover { background: var(--brown-dark); }
+.assistant-form button:hover {
+    background: var(--brown-dark);
+}
 
 /* Acessibilidade */
+
 .sr-only {
     position: absolute;
+
     width: 1px;
     height: 1px;
+
     padding: 0;
     margin: -1px;
+
     overflow: hidden;
     clip: rect(0, 0, 0, 0);
+
     white-space: nowrap;
     border: 0;
 }
@@ -1046,69 +1403,109 @@ td { color: var(--ink); }
 /* =========================================================
    18. TELAS GRANDES: ÁREA CENTRAL E LATERAIS
 ========================================================= */
+
 @media (min-width: 1650px) {
+
     .main-content {
         width: 100%;
         max-width: var(--content-width);
+
         margin-left: auto;
         margin-right: auto;
+
         padding-left: 20px;
         padding-right: 20px;
     }
 
     .side-rail {
         display: block;
+
         position: fixed;
         z-index: 5;
+
         top: 245px;
+
         width: var(--rail-width);
         max-height: calc(100vh - 275px);
+
         overflow-y: auto;
+
         scrollbar-width: thin;
     }
 
     .side-rail-left {
-        left: max(22px, calc(50% - var(--content-width) / 2 - var(--rail-width) - var(--layout-gap)));
+        left: max(
+            22px,
+            calc(50% - var(--content-width) / 2 - var(--rail-width) - var(--layout-gap))
+        );
     }
 
     .side-rail-right {
-        right: max(22px, calc(50% - var(--content-width) / 2 - var(--rail-width) - var(--layout-gap)));
+        right: max(
+            22px,
+            calc(50% - var(--content-width) / 2 - var(--rail-width) - var(--layout-gap))
+        );
     }
+
 }
 
 /* =========================================================
    19. NOTEBOOKS E TABLETS
 ========================================================= */
+
 @media (max-width: 1649px) {
-    .side-rail { display: none; }
+
+    .side-rail {
+        display: none;
+    }
 
     .main-content {
         max-width: 1180px;
         margin-left: auto;
         margin-right: auto;
     }
+
 }
 
 @media (max-width: 1100px) {
-    .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .content-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .metric-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .content-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 
     .main-content {
         padding-left: 22px;
         padding-right: 22px;
     }
+
 }
 
 @media (max-width: 850px) {
-    .content-grid { grid-template-columns: 1fr; }
-    .main-content { padding-top: 18px; }
-    .surface-card { width: 100%; }
+
+    .content-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .main-content {
+        padding-top: 18px;
+    }
+
+    .surface-card {
+        width: 100%;
+    }
+
 }
 
 /* =========================================================
    20. CELULARES
 ========================================================= */
+
 @media (max-width: 520px) {
+
     body::before {
         background-size: cover;
         background-position: center center;
@@ -1130,7 +1527,9 @@ td { color: var(--ink); }
         font-size: .68rem;
     }
 
-    .connection-area { gap: 6px; }
+    .connection-area {
+        gap: 6px;
+    }
 
     .tabs {
         gap: 5px;
@@ -1163,11 +1562,22 @@ td { color: var(--ink); }
         border-radius: 13px;
     }
 
-    .metric-label { font-size: .72rem; }
-    .metric-value { font-size: 1.55rem; }
+    .metric-label {
+        font-size: .72rem;
+    }
 
-    .metric-word, .metric-time { font-size: 1.1rem; }
-    .metric-card p { font-size: .7rem; }
+    .metric-value {
+        font-size: 1.55rem;
+    }
+
+    .metric-word,
+    .metric-time {
+        font-size: 1.1rem;
+    }
+
+    .metric-card p {
+        font-size: .7rem;
+    }
 
     .surface-card {
         padding: 15px;
@@ -1179,12 +1589,21 @@ td { color: var(--ink); }
         font-size: .8rem;
     }
 
-    .ideal-list strong { max-width: 54%; }
-    .chart-wrap { height: 270px; }
+    .ideal-list strong {
+        max-width: 54%;
+    }
 
-    .chart-explanation p { font-size: .82rem; }
+    .chart-wrap {
+        height: 270px;
+    }
 
-    .brand-strip { height: 64px; }
+    .chart-explanation p {
+        font-size: .82rem;
+    }
+
+    .brand-strip {
+        height: 64px;
+    }
 
     .brand-strip img {
         width: 48px;
@@ -1194,35 +1613,41 @@ td { color: var(--ink); }
     .assistant {
         right: 10px;
         bottom: 10px;
+
         width: min(370px, calc(100vw - 20px));
     }
 
     .assistant-launcher {
-        width: 88px;
-        height: 88px;
+        padding: 10px 12px;
     }
 
     .assistant-panel {
         height: min(510px, calc(100dvh - 24px));
     }
 
-    .assistant-avatar {
-        flex-basis: 50px;
-        width: 50px;
-        height: 50px;
+    .chat-message {
+        max-width: 94%;
     }
 
-    .chat-message { max-width: 94%; }
 }
 
 /* =========================================================
    21. CELULARES MUITO ESTREITOS
 ========================================================= */
-@media (max-width: 360px) {
-    .metric-grid { grid-template-columns: 1fr; }
-    .brand-logo { width: 145px; }
 
-    .metric-card { padding: 15px; }
+@media (max-width: 360px) {
+
+    .metric-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .brand-logo {
+        width: 145px;
+    }
+
+    .metric-card {
+        padding: 15px;
+    }
 
     .assistant {
         width: calc(100vw - 16px);
@@ -1230,16 +1655,14 @@ td { color: var(--ink); }
         bottom: 8px;
     }
 
-    .assistant-launcher {
-        width: 80px;
-        height: 80px;
-    }
 }
 
 /* =========================================================
    22. ACESSIBILIDADE E MOVIMENTOS
 ========================================================= */
+
 @media (prefers-reduced-motion: reduce) {
+
     *,
     *::before,
     *::after {
@@ -1248,4 +1671,5 @@ td { color: var(--ink); }
         animation-iteration-count: 1 !important;
         transition-duration: .01ms !important;
     }
+
 }
