@@ -1,24 +1,36 @@
-// Função serverless (Vercel). Memória + Upstash Redis opcional (grátis).
-const MAX = 100;
+// API do Humify (Vercel). Banco: Supabase (REST). Sem Supabase configurado, usa memória (só para teste).
+const SB_URL = process.env.SUPABASE_URL;
+const SB_KEY = process.env.SUPABASE_SERVICE_KEY; // chave secreta: só aqui no servidor!
+const sbHeaders = () => {
+  const h = { apikey: SB_KEY, 'Content-Type': 'application/json' };
+  if (SB_KEY.startsWith('eyJ')) h.Authorization = `Bearer ${SB_KEY}`; // chaves antigas (JWT)
+  return h;
+};
 let mem = [];
-const U = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL, T = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
-const redis = async (cmds) => (await fetch(`${U}/pipeline`, {
-  method: 'POST', headers: { Authorization: `Bearer ${T}` }, body: JSON.stringify(cmds) })).json();
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
-  if (req.method === 'POST') {
-    if (process.env.API_KEY && req.headers['x-api-key'] !== process.env.API_KEY)
-      return res.status(401).json({ erro: 'chave inválida' });
-    const b = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
-    const reg = { ...b, ts: Date.now() };
-    if (U) await redis([['LPUSH', 'humify', JSON.stringify(reg)], ['LTRIM', 'humify', 0, MAX - 1]]);
-    else { mem.push(reg); mem = mem.slice(-MAX); }
-    return res.status(201).json({ ok: true });
-  }
-  if (U) {
-    const [{ result }] = await redis([['LRANGE', 'humify', 0, MAX - 1]]);
-    return res.status(200).json((result || []).map(JSON.parse).reverse());
-  }
-  return res.status(200).json(mem);
+  try {
+    if (req.method === 'POST') {
+      if (process.env.API_KEY && req.headers['x-api-key'] !== process.env.API_KEY)
+        return res.status(401).json({ erro: 'chave inválida' });
+      const b = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
+      const reg = { adc: b.adc ?? null, bruta: b.bruta, filtrada: b.filtrada, temp: b.temp, ar: b.ar,
+                    estado: b.estado, bomba: !!b.bomba };
+      if (SB_URL) {
+        const r = await fetch(`${SB_URL}/rest/v1/leituras`, { method: 'POST',
+          headers: { ...sbHeaders(), Prefer: 'return=minimal' }, body: JSON.stringify(reg) });
+        if (!r.ok) return res.status(502).json({ erro: 'supabase', detalhe: await r.text() });
+      } else { mem.push({ ...reg, ts: Date.now() }); mem = mem.slice(-100); }
+      return res.status(201).json({ ok: true });
+    }
+    if (SB_URL) {
+      const r = await fetch(`${SB_URL}/rest/v1/leituras?select=*&order=created_at.desc&limit=100`,
+        { headers: sbHeaders() });
+      if (!r.ok) return res.status(502).json({ erro: 'supabase', detalhe: await r.text() });
+      const rows = await r.json();
+      return res.status(200).json(rows.reverse().map(x => ({ ...x, ts: Date.parse(x.created_at) })));
+    }
+    return res.status(200).json(mem);
+  } catch (e) { return res.status(500).json({ erro: String(e) }); }
 }

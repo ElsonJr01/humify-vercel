@@ -1,20 +1,65 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HUMIFY</title><link rel="stylesheet" href="style.css"></head>
+<title>Humify – monitor da composteira</title><link rel="stylesheet" href="style.css"></head>
 <body>
-<header><div class="brand"><div class="logo-slot"><img src="logo.svg" alt="Logo do Humify"></div><h1>HUMIFY</h1></div><span id="badge" class="badge">sem dados</span></header>
+<header>
+  <div class="brand"><div class="logo-slot"><img src="logo.svg" alt="Logo do Humify"></div><h1>HUMIFY</h1></div>
+  <span id="badge" class="badge">sem dados</span>
+</header>
+<nav role="tablist" aria-label="Painéis">
+  <button role="tab" data-tab="visao">Visão geral</button>
+  <button role="tab" data-tab="umidade">Umidade</button>
+  <button role="tab" data-tab="temperatura">Temperatura</button>
+  <button role="tab" data-tab="guia">Guia e referências</button>
+</nav>
 <main>
-  <section class="cards">
-    <div class="card"><small>Umidade filtrada</small><b id="v-fil">--</b></div>
-    <div class="card"><small>Umidade bruta</small><b id="v-bru">--</b></div>
-    <div class="card"><small>Temperatura</small><b id="v-tmp">--</b></div>
-    <div class="card"><small>Umidade do ar</small><b id="v-ar">--</b></div>
-    <div class="card"><small>Bomba</small><b id="v-bomba">--</b></div>
-    <div class="card"><small>Última leitura</small><b id="v-ts">--</b></div>
-  </section>
-  <section class="card"><canvas id="grafico" height="110"></canvas></section>
+<section id="visao" class="painel">
+  <div id="banner" class="banner" role="status">Aguardando dados do sensor…</div>
+  <div class="cards">
+    <div class="card"><small>Umidade filtrada</small><b id="v-fil">--</b><p class="hint">Umidade da terra “limpa”: média das últimas leituras, sem os pulinhos causados por ruído. É a que o sistema usa para decidir.</p></div>
+    <div class="card"><small>Umidade bruta</small><b id="v-bru">--</b><p class="hint">Leitura direta do sensor, sem tratamento. Oscila mais.</p></div>
+    <div class="card"><small>Temperatura</small><b id="v-tmp">--</b><p class="hint">Calor no ambiente da composteira. Ideal: 20 a 25 °C.</p></div>
+    <div class="card"><small>Umidade do ar</small><b id="v-ar">--</b><p class="hint">Vapor de água no ar ao redor. Ar muito seco resseca a superfície.</p></div>
+    <div class="card"><small>Bomba de água</small><b id="v-bomba">--</b><p class="hint">Pinga água quando a terra seca demais. “Desligada” = só monitorando.</p></div>
+    <div class="card"><small>Última leitura</small><b id="v-ts">--</b><p class="hint">Hora do último dado enviado pelo equipamento. Se estiver antiga, ele pode estar desligado.</p></div>
+  </div>
+  <div class="duas">
+    <div class="card"><h3>Resumo recente</h3><table id="resumo"></table></div>
+    <div class="card"><h3>Condições ideais</h3>
+      <ul class="lista"><li>🌡️ Temperatura: <b>20 a 25 °C</b></li><li>💧 Água no substrato: <b>70 a 85 %</b></li><li>🌑 Local sombreado e ventilado</li><li>🪱 Espécie: <i>Eisenia fetida</i></li></ul></div>
+  </div>
   <div id="mundo" aria-hidden="true"></div>
+</section>
+<section id="umidade" class="painel" hidden>
+  <div class="card"><h3>Umidade do substrato: bruta × filtrada</h3><canvas id="g-umid" height="120"></canvas>
+  <p class="hint">A faixa verde mostra a umidade ideal (70 a 85 %). A linha cinza é a leitura bruta; a verde grossa é a filtrada, que suaviza os pulos do sensor (filtro de média móvel).</p></div>
+</section>
+<section id="temperatura" class="painel" hidden>
+  <div class="card"><h3>Temperatura (°C)</h3><canvas id="g-temp" height="120"></canvas>
+  <p class="hint">A faixa verde destacada (20 a 25 °C) é a temperatura ideal para a <i>Eisenia fetida</i>. A literatura aceita crescimento entre cerca de 15 e 30 °C, mas fora da faixa ideal a atividade das minhocas cai.</p></div>
+</section>
+<section id="guia" class="painel" hidden>
+  <div class="duas">
+    <div class="card"><h3>Como cuidar</h3><ul class="lista">
+      <li>Mantenha o substrato úmido como uma esponja torcida, nunca encharcado.</li>
+      <li>Evite carnes, laticínios, frituras e excesso de cítricos.</li>
+      <li>Proteja do sol direto e garanta drenagem e ventilação.</li>
+      <li>Evite revolver o substrato com frequência.</li>
+      <li>Nunca solte as minhocas no ambiente natural.</li></ul></div>
+    <div class="card"><h3>Atenção ao ler os números</h3>
+      <p class="hint">A umidade do painel é uma estimativa calibrada com amostras do substrato usado, não uma medição de laboratório. Os limites variam entre estudos conforme o material.</p></div>
+  </div>
+  <div class="card"><h3>Referências</h3><ol class="refs">
+    <li>STEFFEN, G. P. K. et al. Importância ecológica e ambiental das minhocas. <i>Rev. Ciências Agrárias</i>, v. 36, n. 2, p. 137-147, 2013. DOI 10.19084/rca.16291.</li>
+    <li>EMBRAPA. <a href="https://www.embrapa.br/busca-de-noticias/-/noticia/2057172/minhocas-aumentam-produtividade-agricola" target="_blank" rel="noopener">Minhocas aumentam produtividade agrícola</a>.</li>
+    <li>EMBRAPA Agrobiologia. <a href="https://www.embrapa.br/contando-ciencia/animais-e-criacoes/-/asset_publisher/jzCoSDOAGLc4/content/as-minhocas/1355746" target="_blank" rel="noopener">As minhocas</a>. Contando Ciência na Web.</li>
+    <li>GUNADI, B.; EDWARDS, C. A.; BLOUNT, C. The influence of different moisture levels on the growth, fecundity and survival of <i>Eisenia fetida</i>. <i>Eur. J. Soil Biol.</i>, 39:19-24, 2003. <a href="https://doi.org/10.1016/S1164-5563(02)00005-5" target="_blank" rel="noopener">DOI</a>.</li>
+    <li>OKLAHOMA STATE UNIVERSITY EXTENSION. <a href="https://extension.okstate.edu/fact-sheets/the-basics-of-vermicomposting" target="_blank" rel="noopener">The basics of vermicomposting</a>. (umidade 70-85 %)</li>
+    <li>UGA CAES Field Report. <a href="https://fieldreport.caes.uga.edu/?p=123998" target="_blank" rel="noopener">Vermicompostagem: temperatura, umidade e C:N</a>.</li>
+    <li>Faixas de temperatura de espécies de vermicompostagem (<i>E. fetida</i>: ótimo 20-25 °C, tolerado 0-35 °C). <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3708409/table/tab2" target="_blank" rel="noopener">PubMed Central, PMC3708409</a>.</li>
+  </ol></div>
+</section>
 </main>
 <aside id="bot">
   <div id="bot-msg" role="status">Oi! Sou a Dona Minhoca 🪱</div>
