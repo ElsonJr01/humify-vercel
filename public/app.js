@@ -1,7 +1,8 @@
 
 /* =========================================================
    HUMIFY — PAINEL DE MONITORAMENTO
-   Arquitetura: Model (dados), View (interface), Controller (eventos e atualização)
+   Arquitetura: Model (dados), View (interface),
+   Controller (eventos e atualização)
    ========================================================= */
 
 'use strict';
@@ -39,7 +40,8 @@ function normalizarLeitura(row) {
 
   if (!Number.isFinite(ts)) return null;
 
-  const toNum = key => numeroValido(row[key]) ? Number(row[key]) : null;
+  const toNum = key =>
+    numeroValido(row[key]) ? Number(row[key]) : null;
 
   return {
     bruta: toNum('bruta'),
@@ -47,10 +49,13 @@ function normalizarLeitura(row) {
     temp: toNum('temp'),
     ar: toNum('ar'),
     estado: toNum('estado'),
-    bomba: row.bomba === true ||
+
+    bomba:
+      row.bomba === true ||
       row.bomba === 1 ||
       row.bomba === '1' ||
       row.bomba === 'true',
+
     ts
   };
 }
@@ -69,6 +74,7 @@ class Model {
   async carregar() {
     const parametros = new URLSearchParams(location.search);
 
+    // Modo de demonstração
     if (parametros.has('demo')) {
       this.demo();
       this.erro = null;
@@ -78,17 +84,19 @@ class Model {
     try {
       const response = await fetch('/api/data', {
         cache: 'no-store',
-        headers: { Accept: 'application/json' }
+        headers: {
+          Accept: 'application/json'
+        }
       });
 
       if (!response.ok) {
-        throw new Error({ message: `Servidor respondeu \${response.status}` });
+        throw new Error(`Servidor respondeu ${response.status}`);
       }
 
       const payload = await response.json();
 
       if (!Array.isArray(payload)) {
-        throw new Error({ message: 'Formato de dados inválido' });
+        throw new Error('Formato de dados inválido');
       }
 
       this.dados = payload
@@ -98,8 +106,10 @@ class Model {
 
       this.erro = null;
       this.ultimaBusca = Date.now();
+
     } catch (error) {
-      this.erro = error.message || 'Não foi possível carregar os dados';
+      this.erro =
+        error.message || 'Não foi possível carregar os dados';
     }
   }
 
@@ -108,19 +118,31 @@ class Model {
 
     const bruta = Math.max(
       0,
-      Math.min(100, 72 + 14 * Math.sin(n / 6) + (Math.random() - 0.5) * 8)
+      Math.min(
+        100,
+        72 + 14 * Math.sin(n / 6) +
+        (Math.random() - 0.5) * 8
+      )
     );
 
     const janela = [
-      ...this.dados.slice(-4).map(d => d.bruta).filter(numeroValido),
+      ...this.dados
+        .slice(-4)
+        .map(d => d.bruta)
+        .filter(numeroValido),
       bruta
     ];
 
-    const filtrada = janela.reduce((sum, value) => sum + value, 0) /
-      janela.length;
+    const filtrada = janela.reduce(
+      (sum, value) => sum + value,
+      0
+    ) / janela.length;
 
     const temp = 23 + 5 * Math.sin(n / 9) + Math.random();
-    const estado = filtrada < 60 ? 2 : filtrada < 70 ? 1 : 0;
+
+    const estado =
+      filtrada < 60 ? 2 :
+      filtrada < 70 ? 1 : 0;
 
     this.dados = [
       ...this.dados,
@@ -137,7 +159,9 @@ class Model {
   }
 
   get ultimo() {
-    return this.dados.at(-1) || null;
+    return this.dados.length
+      ? this.dados[this.dados.length - 1]
+      : null;
   }
 
   resumo(campo) {
@@ -187,7 +211,9 @@ class View {
   criarGrafico(id, duasSeries, faixa, limites, eixo) {
     const canvas = this.$(id);
 
-    if (!canvas || typeof Chart === 'undefined') return null;
+    if (!canvas || typeof Chart === 'undefined') {
+      return null;
+    }
 
     const datasets = [];
 
@@ -234,58 +260,76 @@ class View {
 
     const chart = new Chart(canvas, {
       type: 'line',
+
       data: {
         labels: [],
         datasets
       },
+
       options: {
         responsive: true,
         maintainAspectRatio: false,
         animation: false,
+
         interaction: {
           mode: 'index',
           intersect: false
         },
+
         scales: {
           x: {
-            grid: { display: false },
+            grid: {
+              display: false
+            },
+
             ticks: {
               maxTicksLimit: 8,
               maxRotation: 0,
               color: '#806e65'
             }
           },
+
           y: {
             min: limites[0],
             max: limites[1],
+
             title: {
               display: true,
               text: eixo,
               color: '#806e65'
             },
+
             grid: {
               color: 'rgba(132,72,46,.09)'
             },
-            ticks: { color: '#806e65' }
+
+            ticks: {
+              color: '#806e65'
+            }
           }
         },
+
         plugins: {
           legend: {
             position: 'bottom',
+
             labels: {
               usePointStyle: true,
               padding: 18,
               color: '#60331f',
+
               filter: item =>
                 item.text !== 'Limite superior' &&
                 item.text !== 'Faixa de referência'
             }
           },
+
           tooltip: {
             callbacks: {
               label: context => {
                 const unidade = duasSeries ? ' %' : ' °C';
-                return \`\${context.dataset.label}: \${Number(context.parsed.y).toFixed(1)}\${unidade}\`;
+
+                return `${context.dataset.label}: ${Number(context.parsed.y).toFixed(1)}${unidade}`;
               }
             }
           }
@@ -313,8 +357,13 @@ class View {
     chart.data.labels = labels;
 
     const values = chart._duas
-      ? [dados.map(d => d.bruta), dados.map(d => d.filtrada)]
-      : [dados.map(d => d.temp)];
+      ? [
+          dados.map(d => d.bruta),
+          dados.map(d => d.filtrada)
+        ]
+      : [
+          dados.map(d => d.temp)
+        ];
 
     values.forEach((serie, index) => {
       chart.data.datasets[index].data = serie;
@@ -323,8 +372,11 @@ class View {
     const offset = values.length;
     const [min, max] = chart._faixa;
 
-    chart.data.datasets[offset].data = labels.map(() => max);
-    chart.data.datasets[offset + 1].data = labels.map(() => min);
+    chart.data.datasets[offset].data =
+      labels.map(() => max);
+
+    chart.data.datasets[offset + 1].data =
+      labels.map(() => min);
 
     chart.update('none');
   }
@@ -334,7 +386,7 @@ class View {
       return {
         nivel: 1,
         rotulo: 'Falha de conexão',
-        msg: \`Não foi possível atualizar os dados: \${erro}. Verifique a API e a conexão do equipamento.\`
+        msg: `Não foi possível atualizar os dados: ${erro}. Verifique a API e a conexão do equipamento.`
       };
     }
 
@@ -374,7 +426,7 @@ class View {
       return {
         nivel: 2,
         rotulo: 'Crítico',
-        msg: \`A temperatura de \${t.toFixed(1)} °C está fora da faixa tolerável adotada. Verifique o ambiente.\`
+        msg: `A temperatura de ${t.toFixed(1)} °C está fora da faixa tolerável adotada. Verifique o ambiente.`
       };
     }
 
@@ -389,7 +441,10 @@ class View {
       };
     }
 
-    if (numeroValido(u.filtrada) && u.filtrada > IDEAL.umid[1]) {
+    if (
+      numeroValido(u.filtrada) &&
+      u.filtrada > IDEAL.umid[1]
+    ) {
       return {
         nivel: 1,
         rotulo: 'Atenção',
@@ -397,7 +452,10 @@ class View {
       };
     }
 
-    if (numeroValido(t) && (t < IDEAL.temp[0] || t > IDEAL.temp[1])) {
+    if (
+      numeroValido(t) &&
+      (t < IDEAL.temp[0] || t > IDEAL.temp[1])
+    ) {
       return {
         nivel: 1,
         rotulo: 'Atenção',
@@ -417,48 +475,60 @@ class View {
 
     const format = (value, suffix = '', digits = 1) =>
       numeroValido(value)
-        ? \`\${Number(value).toFixed(digits)}\${suffix}\`
+        ? `${Number(value).toFixed(digits)}${suffix}`
         : 'Indisponível';
 
     if (u) {
-      this.$('v-fil').textContent = format(u.filtrada, ' %');
-      this.$('v-bru').textContent = format(u.bruta, ' %');
-      this.$('v-tmp').textContent = format(u.temp, ' °C');
-      this.$('v-ar').textContent = format(u.ar, ' %', 0);
-      this.$('v-bomba').textContent = u.bomba ? 'Ligada' : 'Desligada';
-      this.$('v-ts').textContent = new Date(u.ts).toLocaleTimeString('pt-BR');
-      this.$('last-update').textContent =
-        \`Atualizado às \${new Date(u.ts).toLocaleTimeString('pt-BR')}\`;
+      const campos = [
+        ['v-fil', format(u.filtrada, ' %')],
+        ['v-bru', format(u.bruta, ' %')],
+        ['v-tmp', format(u.temp, ' °C')],
+        ['v-ar', format(u.ar, ' %', 0)],
+        ['v-bomba', u.bomba ? 'Ligada' : 'Desligada'],
+        ['v-ts', new Date(u.ts).toLocaleTimeString('pt-BR')],
+        [
+          'last-update',
+          `Atualizado às ${new Date(u.ts).toLocaleTimeString('pt-BR')}`
+        ]
+      ];
+
+      campos.forEach(([id, value]) => {
+        const element = this.$(id);
+        if (element) element.textContent = value;
+      });
     }
 
     const st = this.status(u, model.erro);
 
     const badge = this.$('badge');
+
     if (badge) {
       badge.textContent = st.rotulo;
-      badge.className = \`badge s\${st.nivel}\`;
+      badge.className = `badge s${st.nivel}`;
     }
 
     const banner = this.$('banner');
+
     if (banner) {
       banner.textContent = st.msg;
-      banner.className = \`status-banner s\${st.nivel}\`;
+      banner.className = `status-banner s${st.nivel}`;
     }
 
     const dot = this.$('connection-dot');
+
     if (dot) {
-      dot.className = \`connection-dot \${
+      dot.className = `connection-dot ${
         model.erro || !u || Date.now() - u.ts > 30000
           ? 'warning'
           : 'online'
-      }\`;
+      }`;
     }
 
     const resumo = this.$('resumo');
 
     if (resumo) {
       const row = (name, result, suffix) => result
-        ? \`<tr><td>\${name}</td><td>\${result.min.toFixed(1)}\${suffix}</td><td>\${result.med.toFixed(1)}\${suffix}</td><td>\${result.max.toFixed(1)}\${suffix}</td></tr>\`
+        ? `<tr><td>${name}</td><td>${result.min.toFixed(1)}${suffix}</td><td>${result.med.toFixed(1)}${suffix}</td><td>${result.max.toFixed(1)}${suffix}</td></tr>`
         : '';
 
       resumo.innerHTML =
@@ -484,6 +554,7 @@ class Controller {
   constructor() {
     this.model = new Model();
     this.view = new View();
+
     this.busy = false;
     this.chatStep = 1;
     this.chatOpened = false;
@@ -491,7 +562,9 @@ class Controller {
     this.bindChat();
 
     document.querySelectorAll('[data-tab]').forEach(button => {
-      button.addEventListener('click', () => this.aba(button.dataset.tab));
+      button.addEventListener('click', () => {
+        this.aba(button.dataset.tab);
+      });
     });
 
     document.querySelectorAll('[data-open-chat]').forEach(button => {
@@ -513,7 +586,9 @@ class Controller {
     });
 
     this.aba(location.hash.slice(1) || 'visao');
+
     this.iniciarBoot();
+
     this.ciclo();
 
     this.timer = window.setInterval(
@@ -522,7 +597,9 @@ class Controller {
     );
 
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) this.ciclo();
+      if (!document.hidden) {
+        this.ciclo();
+      }
     });
   }
 
@@ -531,7 +608,9 @@ class Controller {
     const app = this.view.$('app');
 
     window.setTimeout(() => {
-      if (boot) boot.classList.add('is-hidden');
+      if (boot) {
+        boot.classList.add('is-hidden');
+      }
 
       if (app) {
         app.classList.add('is-ready');
@@ -541,7 +620,9 @@ class Controller {
   }
 
   aba(id) {
-    if (!document.getElementById(id)) id = 'visao';
+    if (!document.getElementById(id)) {
+      id = 'visao';
+    }
 
     document.querySelectorAll('.painel').forEach(panel => {
       panel.hidden = panel.id !== id;
@@ -557,12 +638,17 @@ class Controller {
     history.replaceState(
       null,
       '',
-      \`\${location.pathname}\${location.search}#\${id}\`
+      `${location.pathname}${location.search}#${id}`
     );
 
     requestAnimationFrame(() => {
-      if (this.view.gU) this.view.gU.resize();
-      if (this.view.gT) this.view.gT.resize();
+      if (this.view.gU) {
+        this.view.gU.resize();
+      }
+
+      if (this.view.gT) {
+        this.view.gT.resize();
+      }
     });
   }
 
@@ -575,11 +661,15 @@ class Controller {
     const quickReplies = this.view.$('bot-quick-replies');
 
     if (launcher) {
-      launcher.addEventListener('click', () => this.abrirChat());
+      launcher.addEventListener('click', () => {
+        this.abrirChat();
+      });
     }
 
     if (minimize) {
-      minimize.addEventListener('click', () => this.fecharChat());
+      minimize.addEventListener('click', () => {
+        this.fecharChat();
+      });
     }
 
     if (form && input) {
@@ -587,12 +677,15 @@ class Controller {
         event.preventDefault();
 
         const message = input.value.trim();
+
         if (!message) return;
 
+        // Limpa o campo após enviar
         input.value = '';
 
         this.mensagemUsuario(message);
         this.processarPergunta(message);
+
         input.focus();
       });
     }
@@ -600,16 +693,23 @@ class Controller {
     if (quickReplies) {
       quickReplies.addEventListener('click', event => {
         const button = event.target.closest('[data-question]');
+
         if (!button) return;
 
         const message = button.dataset.question;
+
         this.mensagemUsuario(message);
         this.processarPergunta(message);
       });
     }
 
-    if (panel) panel.hidden = true;
-    if (launcher) launcher.hidden = false;
+    if (panel) {
+      panel.hidden = true;
+    }
+
+    if (launcher) {
+      launcher.hidden = false;
+    }
   }
 
   abrirChat() {
@@ -619,14 +719,18 @@ class Controller {
     const launcher = this.view.$('bot-launcher');
     const input = this.view.$('bot-input');
 
-    if (panel) panel.hidden = false;
+    if (panel) {
+      panel.hidden = false;
+    }
 
     if (launcher) {
       launcher.hidden = true;
       launcher.setAttribute('aria-expanded', 'true');
     }
 
-    if (input) input.focus();
+    if (input) {
+      input.focus();
+    }
   }
 
   fecharChat() {
@@ -635,7 +739,9 @@ class Controller {
     const panel = this.view.$('bot-panel');
     const launcher = this.view.$('bot-launcher');
 
-    if (panel) panel.hidden = true;
+    if (panel) {
+      panel.hidden = true;
+    }
 
     if (launcher) {
       launcher.hidden = false;
@@ -645,7 +751,9 @@ class Controller {
 
   mensagemUsuario(text) {
     this.adicionarMensagem(text, 'user-message');
+
     this.chatStep = Math.min(3, this.chatStep + 1);
+
     this.atualizarJornada();
   }
 
@@ -655,16 +763,20 @@ class Controller {
 
   adicionarMensagem(text, type) {
     const container = this.view.$('bot-messages');
+
     if (!container) return;
 
     const bubble = document.createElement('div');
     const paragraph = document.createElement('p');
 
-    bubble.className = \`chat-message \${type}\`;
+    bubble.className = `chat-message ${type}`;
+
     paragraph.textContent = text;
 
     bubble.appendChild(paragraph);
+
     container.appendChild(bubble);
+
     container.scrollTop = container.scrollHeight;
   }
 
@@ -673,16 +785,23 @@ class Controller {
     const fill = this.view.$('journey-progress-fill');
 
     if (label) {
-      label.textContent = \`Etapa \${this.chatStep} de 3\`;
+      label.textContent = `Etapa ${this.chatStep} de 3`;
     }
 
     if (fill) {
-      fill.style.width = \`\${(this.chatStep / 3) * 100}%\`;
+      fill.style.width = `${(this.chatStep / 3) * 100}%`;
     }
 
     document.querySelectorAll('.journey-step').forEach((step, index) => {
-      step.classList.toggle('is-current', index + 1 === this.chatStep);
-      step.classList.toggle('is-complete', index + 1 < this.chatStep);
+      step.classList.toggle(
+        'is-current',
+        index + 1 === this.chatStep
+      );
+
+      step.classList.toggle(
+        'is-complete',
+        index + 1 < this.chatStep
+      );
     });
   }
 
@@ -694,68 +813,91 @@ class Controller {
     }
 
     const umid = numeroValido(u.filtrada)
-      ? \`\${u.filtrada.toFixed(1)}%\`
+      ? `${u.filtrada.toFixed(1)}%`
       : 'indisponível';
 
     const temp = numeroValido(u.temp)
-      ? \`\${u.temp.toFixed(1)} °C\`
+      ? `${u.temp.toFixed(1)} °C`
       : 'indisponível';
 
     const st = this.view.status(u, this.model.erro);
 
-    return \`A leitura mais recente indica umidade filtrada de \${umid} e temperatura de \${temp}. A situação do painel é: \${st.rotulo.toLowerCase()}. \${st.msg}\`;
+    return `A leitura mais recente indica umidade filtrada de ${umid} e temperatura de ${temp}. A situação do painel é: ${st.rotulo.toLowerCase()}. ${st.msg}`;
   }
 
   processarPergunta(message) {
     const q = message.toLocaleLowerCase('pt-BR');
+
     const u = this.model.ultimo;
+
     let answer;
 
     if (/umidade|úmid|seco|molhad|água|agua/.test(q)) {
+
       if (!u || !numeroValido(u.filtrada)) {
         answer = 'Ainda não tenho uma leitura válida de umidade. Confira se o equipamento está enviando dados. Para experimentar a conversa sem o sensor, abra o endereço do painel acrescentando ?demo.';
+
       } else {
         const value = u.filtrada;
 
         if (value < IDEAL.umid[0]) {
-          answer = \`A umidade filtrada está em \${value.toFixed(1)}%. A referência do painel é de 70 a 85%. O valor está abaixo dessa faixa. Verifique o substrato e, se ele também estiver seco ao toque, umedeça gradualmente. Evite adicionar muita água de uma só vez.\`;
+          answer = `A umidade filtrada está em ${value.toFixed(1)}%. A referência do painel é de 70 a 85%. O valor está abaixo dessa faixa. Verifique o substrato e, se ele também estiver seco ao toque, umedeça gradualmente. Evite adicionar muita água de uma só vez.`;
+
         } else if (value > IDEAL.umid[1]) {
-          answer = \`A umidade filtrada está em \${value.toFixed(1)}%, acima da referência de 70 a 85%. Confira se há água acumulada e se a drenagem está funcionando. Evite acrescentar água até entender a condição do substrato.\`;
+          answer = `A umidade filtrada está em ${value.toFixed(1)}%, acima da referência de 70 a 85%. Confira se há água acumulada e se a drenagem está funcionando. Evite acrescentar água até entender a condição do substrato.`;
+
         } else {
-          answer = \`Ótimo: a umidade filtrada está em \${value.toFixed(1)}%, dentro da faixa de referência de 70 a 85%. Continue acompanhando a tendência, pois uma leitura isolada não representa todo o substrato.\`;
+          answer = `Ótimo: a umidade filtrada está em ${value.toFixed(1)}%, dentro da faixa de referência de 70 a 85%. Continue acompanhando a tendência, pois uma leitura isolada não representa todo o substrato.`;
         }
       }
+
     } else if (/temperatura|calor|frio|quente/.test(q)) {
+
       if (!u || !numeroValido(u.temp)) {
         answer = 'Ainda não recebi uma temperatura válida. Verifique o sensor e a conexão do equipamento.';
+
       } else {
         const value = u.temp;
 
-        answer = \`A temperatura registrada é \${value.toFixed(1)} °C. O painel utiliza 20 a 25 °C como faixa de referência. \${
+        answer = `A temperatura registrada é ${value.toFixed(1)} °C. O painel utiliza 20 a 25 °C como faixa de referência. ${
           value < 20
             ? 'Está abaixo da referência; observe se o ambiente está muito frio.'
             : value > 25
               ? 'Está acima da referência; mantenha a composteira protegida do sol e observe a ventilação.'
               : 'Está dentro da faixa de referência.'
-        } Considere também as condições físicas do substrato.\`;
+        } Considere também as condições físicas do substrato.`;
       }
+
     } else if (/bomba/.test(q)) {
+
       answer = u
-        ? \`O estado informado pela última leitura é: bomba \${u.bomba ? 'ligada' : 'desligada'}. Essa informação mostra o estado recebido do equipamento; não significa, por si só, que seja necessário ligar ou desligar manualmente.\`
+        ? `O estado informado pela última leitura é: bomba ${u.bomba ? 'ligada' : 'desligada'}. Essa informação mostra o estado recebido do equipamento; não significa, por si só, que seja necessário ligar ou desligar manualmente.`
         : 'Ainda não recebi o estado da bomba. Quando o equipamento enviar uma leitura válida, poderei informar o estado registrado.';
+
     } else if (/ideal|faixa|70|85|referência|referencia/.test(q)) {
+
       answer = 'Para a umidade do substrato, o painel destaca a faixa de 70 a 85%. Abaixo de 70%, avalie se o material está ressecando. Acima de 85%, verifique excesso de água e drenagem. Para temperatura, a faixa de referência configurada é de 20 a 25 °C. Essas faixas são referências de acompanhamento e devem ser consideradas junto com a avaliação física do material.';
+
     } else if (/filtro|média|media|bruta|filtrad/.test(q)) {
+
       answer = 'A linha cinza representa a leitura bruta, recebida diretamente do sensor. A linha verde representa a leitura filtrada pela média móvel: o sistema calcula a média de um conjunto de medições recentes. Isso reduz o efeito de picos isolados e deixa a tendência mais fácil de interpretar, mas pode gerar um pequeno atraso diante de mudanças rápidas.';
+
     } else if (/cuid|composteira|minhoca|alimento|substrato|dica/.test(q)) {
+
       answer = 'Vamos aos cuidados básicos: mantenha o substrato úmido como uma esponja torcida, sem encharcar; proteja a composteira do sol direto; mantenha ventilação e drenagem; evite carnes, laticínios e frituras; e observe o material antes de corrigir a umidade. Quer começar verificando a umidade ou a temperatura?';
+
     } else if (/ajuda|olá|ola|oi|bom dia|boa tarde/.test(q)) {
-      answer = \`Olá! \${this.resumoAtual()} Você também pode me perguntar sobre umidade, temperatura, bomba de água, faixa ideal ou filtro de média móvel.\`;
+
+      answer = `Olá! ${this.resumoAtual()} Você também pode me perguntar sobre umidade, temperatura, bomba de água, faixa ideal ou filtro de média móvel.`;
+
     } else {
-      answer = \`Posso ajudar com umidade, temperatura, bomba de água, faixa ideal, leitura bruta e filtrada ou cuidados com o substrato. \${this.resumoAtual()}\`;
+
+      answer = `Posso ajudar com umidade, temperatura, bomba de água, faixa ideal, leitura bruta e filtrada ou cuidados com o substrato. ${this.resumoAtual()}`;
     }
 
-    window.setTimeout(() => this.respostaBot(answer), 250);
+    window.setTimeout(() => {
+      this.respostaBot(answer);
+    }, 250);
   }
 
   async ciclo() {
@@ -767,11 +909,12 @@ class Controller {
       await this.model.carregar();
 
       const state = this.view.render(this.model);
+
       const u = this.model.ultimo;
 
       const fmt = (value, suffix) =>
         numeroValido(value)
-          ? \`\${Number(value).toFixed(1)}\${suffix}\`
+          ? `${Number(value).toFixed(1)}${suffix}`
           : '--';
 
       const sideHumidity = this.view.$('side-humidity');
@@ -806,8 +949,13 @@ class Controller {
           launcher.classList.remove('has-alert');
         }
       }
+
     } catch (error) {
-      console.error('Erro ao atualizar o painel Humify:', error);
+      console.error(
+        'Erro ao atualizar o painel Humify:',
+        error
+      );
+
     } finally {
       this.busy = false;
     }
@@ -835,7 +983,11 @@ window.addEventListener('DOMContentLoaded', () => {
         badge.textContent = 'Gráficos indisponíveis';
       }
     }
+
   } catch (error) {
-    console.error('Não foi possível iniciar o Humify:', error);
+    console.error(
+      'Não foi possível iniciar o Humify:',
+      error
+    );
   }
 });
